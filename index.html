@@ -1,0 +1,1406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="img/mascot-base.webp">
+</head>
+<body>
+<title>자리있어? 최종 발표</title>
+<style>
+/* Layout: 1920×1080 무대 하나를 화면에 맞춰 늘린다. 장마다 겹줄 머리띠(왼쪽 장 이름, 오른쪽 쪽 번호)와
+   왼쪽 120px 여백에서 시작하는 글 묶음(작은 머리말 → 제목 → 설명)을 같은 간격으로 쌓는다.
+   그림은 마스코트 · 아이콘 · 디오라마와 같은 3D 클레이 한 가지로 맞춘다. 발표 화면이라 밝은 민트 한 가지 모습으로 고정. */
+@font-face {
+  font-family: 'Pretendard';
+  src: url('fonts/pretendard-sub.woff2') format('woff2-variations'), url('fonts/pretendard-sub.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+:root {
+  --ground: #E7F1E9;      /* 민트 바탕 */
+  --paper: #F7FAF6;       /* 카드 */
+  --ink: #15291D;         /* 글자 */
+  --muted: #56695D;       /* 설명 글 */
+  --soft: #8A9C90;        /* 흐린 글 */
+  --green: #2E7A4E;       /* 빈자리 · 강조 */
+  --mint: #9FD8B1;
+  --deep: #1D4A31;        /* 강조 장 바탕 */
+  --away: #C0661A;        /* 잠시 비움 · 번호 */
+  --full: #C04A3F;        /* 만석 */
+  --used: #D5E4D9;
+  --f: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+html, body { height: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--f); overflow: hidden; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+#viewport { position: fixed; inset: 0; overflow: hidden; background: var(--ground); transition: background .5s; }
+#viewport.dark { background: var(--deep); }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+.slide { position: absolute; inset: 0; overflow: hidden; background: var(--ground); visibility: hidden; }
+.slide.on { visibility: visible; }
+.slide.deep { background: var(--deep); color: var(--paper); }
+.slide * { box-sizing: border-box; }
+.abs { position: absolute; }
+
+/* 머리띠: 위아래 가는 선 두 줄(보내 준 PPT의 머리띠) */
+.hd .rule { position: absolute; left: 80px; right: 80px; height: 2px; background: currentColor; opacity: .85; transform-origin: 0 50%; }
+.hd .r1 { top: 52px; } .hd .r2 { top: 128px; }
+.hd .hl { position: absolute; left: 96px; top: 72px; font: 600 24px/36px var(--f); letter-spacing: -.01em; }
+.hd .hr { position: absolute; right: 96px; top: 72px; font: 700 24px/36px var(--f); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+/* 글 묶음: 머리말 → 제목 → 설명. 간격은 여기서만 정한다 */
+.stack { position: absolute; display: flex; flex-direction: column; align-items: flex-start; }
+.kick { margin: 0 0 22px; font: 700 26px/1.3 var(--f); color: var(--green); letter-spacing: .01em; }
+.deep .kick { color: var(--mint); }
+.h { margin: 0; font-family: var(--f); font-weight: 800; letter-spacing: -0.035em; line-height: 1.24; text-wrap: balance; }
+.h em { font-style: normal; color: var(--green); }
+.deep .h em { color: var(--mint); }
+.h.xl { font-size: 120px; line-height: 1.16; }
+.h.l { font-size: 84px; }
+.h.m { font-size: 68px; }
+.h.s { font-size: 56px; }
+.lead { margin: 36px 0 0; font: 500 32px/1.65 var(--f); color: var(--muted); letter-spacing: -.015em; max-width: 760px; }
+.deep .lead { color: #CFE3D4; }
+.note { font: 500 22px/1.55 var(--f); color: var(--soft); letter-spacing: -.01em; }
+.ch { display: inline-block; white-space: pre; }
+
+/* 손그림 */
+.doodle { position: absolute; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.doodle path, .doodle ellipse { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.ring-away { stroke: var(--away); stroke-width: 4; }
+
+/* 휴대폰: iPhone 15 Pro 비율(393×852). 티타늄 테두리 › 검은 베젤 › 화면(상태 막대 + 앱 화면) */
+.phone { position: absolute; padding: 4px; border-radius: var(--r, 64px); background: linear-gradient(150deg, #C9CCCB 0%, #7E8482 18%, #E6E8E6 34%, #8B908E 52%, #5F6462 70%, #D5D8D6 86%, #8C918F 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 50px 90px -34px rgba(21,41,29,.6), 0 14px 28px -14px rgba(21,41,29,.45); }
+.phone .bezel { position: relative; padding: var(--bz, 11px); border-radius: calc(var(--r, 64px) - 4px); background: #050706; box-shadow: inset 0 0 0 1.5px #1c201e; }
+.phone .scr { position: relative; border-radius: calc(var(--r, 64px) - 4px - var(--bz, 11px)); overflow: hidden; aspect-ratio: 393 / 852; background: var(--sb, #F0F7F1); display: flex; flex-direction: column; }
+.phone .sbar { position: relative; flex: 0 0 6.4%; display: flex; align-items: center; justify-content: space-between; padding: 0 8.5% 0 11%; font: 600 calc(var(--w, 380px) * .043)/1 -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; color: #0A0F0C; z-index: 2; }
+.phone .sbar .ic { display: flex; gap: calc(var(--w, 380px) * .014); align-items: center; }
+.phone .sbar svg { height: calc(var(--w, 380px) * .03); width: auto; fill: #0A0F0C; }
+.phone .island { position: absolute; left: 50%; top: 1.3%; width: 32%; height: 4.4%; transform: translateX(-50%); border-radius: 999px; background: #000; z-index: 5; }
+.phone .island::after { content: ''; position: absolute; right: 13%; top: 30%; height: 40%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #2a3550 0, #0b0f1a 60%); }
+.phone .view { position: relative; flex: 1; overflow: hidden; }
+.phone .view > img { position: absolute; left: 0; top: 0; width: 100%; height: auto; display: block; }
+.phone .view.fith > img { right: 0; width: auto; height: 100%; margin: 0 auto; }
+.phone .home { position: absolute; left: 50%; bottom: 1%; width: 36%; height: .6%; min-height: 4px; transform: translateX(-50%); border-radius: 99px; background: #0A0F0C; z-index: 5; }
+.phone .glare { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 32%); pointer-events: none; z-index: 6; }
+.phone .btn { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #6d7270, #c9cccb); }
+.phone .btn.l { left: -3px; } .phone .btn.r { right: -3px; background: linear-gradient(90deg, #c9cccb, #6d7270); }
+.floaty { animation: floaty 6s ease-in-out infinite; }
+.floaty.fb { animation-delay: -2s; } .floaty.fc { animation-delay: -4s; }
+@keyframes floaty { 50% { translate: 0 -14px; } }
+
+/* 시연: 카메라 창 · 조명 · 손가락 · 눌림 · 타자 · 덧그림 */
+.camwin { position: absolute; top: 140px; bottom: 0; overflow: hidden; }
+.camwin .phone { transform-origin: 50% 50%; }
+.spot { position: absolute; border-radius: 16px; box-shadow: 0 0 0 3px var(--away), 0 0 0 3000px rgba(8,18,12,.5); opacity: 0; visibility: hidden; pointer-events: none; z-index: 3; }
+.finger { position: absolute; width: 14%; aspect-ratio: 1; margin: -7% 0 0 -7%; border-radius: 50%; background: rgba(255,255,255,.5); border: 3px solid #fff; box-shadow: 0 8px 18px rgba(0,0,0,.3), inset 0 0 0 6px rgba(255,255,255,.35); z-index: 5; opacity: 0; visibility: hidden; }
+.ripple { position: absolute; width: 14%; aspect-ratio: 1; margin: -7% 0 0 -7%; border-radius: 50%; border: 4px solid #fff; z-index: 4; opacity: 0; visibility: hidden; }
+.press { position: absolute; border-radius: 12px; background: rgba(21,41,29,.14); z-index: 2; opacity: 0; visibility: hidden; }
+.dim { position: absolute; inset: 0; background: #0A140E; z-index: 1; opacity: 0; visibility: hidden; pointer-events: none; }
+.typer { position: absolute; display: flex; align-items: center; background: #fff; color: #0F1F16; font-family: var(--f); font-weight: 600; z-index: 2; opacity: 0; visibility: hidden; }
+.typer i { display: inline-block; width: 2px; height: 1.1em; background: #2E7A4E; margin-left: 2px; animation: blink 1s steps(1) infinite; }
+.ov { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; font-family: var(--f); font-weight: 700; opacity: 0; visibility: hidden; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* 번호 목록 */
+.feats { position: absolute; display: grid; gap: 34px; }
+.feat { display: grid; grid-template-columns: 56px 1fr; column-gap: 24px; align-items: start; }
+.feat .n { width: 52px; height: 52px; border-radius: 50%; background: var(--away); color: #fff; font: 800 24px/52px var(--f); text-align: center; margin-top: 2px; }
+.feat h3 { margin: 0 0 8px; font: 700 36px/1.35 var(--f); letter-spacing: -.025em; }
+.feat p { margin: 0; font: 500 26px/1.6 var(--f); color: var(--muted); letter-spacing: -.01em; }
+.feats.sync .feat { opacity: .32; }
+
+.chip { display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px; border-radius: 999px; font: 700 24px/1 var(--f); }
+.chip.green { background: var(--green); color: #fff; }
+.chip.away { border: 3px dashed var(--away); color: var(--away); background: var(--paper); }
+.chip.used { background: var(--paper); color: var(--ink); }
+.chip.line { border: 2px solid currentColor; }
+.chip.soft { background: var(--paper); color: var(--green); box-shadow: 0 10px 24px -16px rgba(21,41,29,.5); }
+
+.card { background: var(--paper); border-radius: 32px; box-shadow: 0 30px 60px -44px rgba(21,41,29,.5); }
+.icon3d { position: absolute; height: auto; pointer-events: none; filter: drop-shadow(0 22px 22px rgba(21,41,29,.2)); }
+.mascot { position: absolute; height: auto; pointer-events: none; filter: drop-shadow(0 26px 26px rgba(21,41,29,.26)); z-index: 4; }
+.deep .mascot { filter: drop-shadow(0 26px 26px rgba(0,0,0,.35)); }
+.art { position: absolute; border-radius: 40px; overflow: hidden; background: #DDF1E4; box-shadow: 0 50px 90px -40px rgba(21,41,29,.45); }
+.art > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.aicap { position: absolute; right: 22px; bottom: 22px; font: 600 17px/1 var(--f); color: var(--muted); padding: 9px 15px; border-radius: 999px; background: rgba(247,250,246,.85); z-index: 3; }
+.burst { position: absolute; width: 0; height: 0; z-index: 8; pointer-events: none; }
+.burst i { position: absolute; left: 0; top: 0; display: block; }
+.ptag { position: absolute; padding: 12px 20px; border-radius: 999px; background: var(--green); color: #fff; font: 700 24px/1 var(--mono); white-space: nowrap; z-index: 6; box-shadow: 0 14px 30px -14px rgba(21,41,29,.6); }
+.wave { position: absolute; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 50%; border: 5px solid var(--away); pointer-events: none; }
+
+/* 1 표지 */
+.cover-title { margin: 0; font: 800 210px/1.02 var(--f); letter-spacing: -0.06em; }
+.cover-title .q { color: var(--green); }
+.cover-sub { margin: 40px 0 0; font: 600 42px/1.5 var(--f); letter-spacing: -.03em; }
+.cover-sub b { color: var(--green); font-weight: 800; }
+
+/* 2 목차 */
+.toc { position: absolute; left: 120px; right: 120px; top: 380px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 36px; }
+.toc .col { border-top: 2px solid var(--ink); padding-top: 26px; }
+.toc img { display: block; width: 132px; height: auto; margin: 0 0 14px -8px; filter: drop-shadow(0 16px 16px rgba(21,41,29,.16)); }
+.toc .n { font: 800 30px/1 var(--f); color: var(--green); font-variant-numeric: tabular-nums; }
+.toc h3 { margin: 16px 0 12px; font: 800 40px/1.3 var(--f); letter-spacing: -.03em; }
+.toc p { margin: 0; font: 500 24px/1.6 var(--f); color: var(--muted); }
+
+/* 장면 그림을 크게 까는 장 */
+.full > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.full .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(231,241,233,.97) 0%, rgba(231,241,233,.9) 34%, rgba(231,241,233,0) 62%); }
+
+/* 헛걸음 디오라마 */
+.dio { position: absolute; border-radius: 44px; overflow: hidden; background: #DDF1E4; box-shadow: 0 50px 90px -40px rgba(21,41,29,.5); }
+.dio > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.dio svg.routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dio .rt { fill: none; stroke: #15291D; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 22; }
+.pin { position: absolute; transform: translate(-50%, -100%); padding: 14px 20px 14px 18px; border-radius: 20px; background: var(--paper); box-shadow: 0 16px 34px -16px rgba(21,41,29,.55); white-space: nowrap; font: 700 22px/1.3 var(--f); color: var(--ink); }
+.pin small { display: block; font: 500 17px/1.35 var(--f); color: var(--muted); }
+.pin::after { content: ''; position: absolute; left: 50%; bottom: -10px; margin-left: -10px; border: 10px solid transparent; border-top-color: var(--paper); border-bottom: 0; }
+.pin .st { position: absolute; right: -20px; top: -24px; padding: 8px 14px; border-radius: 12px; color: #fff; font: 800 20px/1 var(--f); transform: rotate(8deg); }
+.pin .st.full { background: var(--full); } .pin .st.free { background: var(--green); }
+.walker { position: absolute; width: 9%; aspect-ratio: 1; transform: translate(-50%, -88%); z-index: 3; }
+.walker img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgba(21,41,29,.3)); }
+.misscard { position: absolute; padding: 32px 36px; border-radius: 30px; background: var(--paper); box-shadow: 0 30px 60px -40px rgba(21,41,29,.45); }
+.misscard .top { display: flex; align-items: center; gap: 16px; }
+.misscard .top img { width: 84px; height: auto; }
+.misscard .num { font: 800 80px/1 var(--f); color: var(--full); font-variant-numeric: tabular-nums; }
+.misscard .u { font: 800 34px/1 var(--f); letter-spacing: -.03em; }
+.misscard ol { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 14px; counter-reset: c; }
+.misscard li { display: flex; align-items: center; gap: 14px; font: 600 25px/1.3 var(--f); color: var(--muted); }
+.misscard li::before { counter-increment: c; content: counter(c); flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--used); color: var(--ink); font: 800 18px/34px var(--f); text-align: center; }
+.misscard li .r { margin-left: auto; padding: 7px 14px; border-radius: 10px; font: 800 19px/1 var(--f); color: #fff; }
+.misscard li .r.full { background: var(--full); } .misscard li .r.free { background: var(--green); }
+
+/* 두 칸 비교 · 카드 묶음 */
+.duo { position: absolute; left: 120px; right: 120px; display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+.duo .card { position: relative; padding: 52px 56px 56px; }
+.duo .card.on { background: var(--green); color: #fff; }
+.duo .card img.ci { position: absolute; right: 30px; top: -72px; width: 168px; height: auto; filter: drop-shadow(0 18px 18px rgba(21,41,29,.25)); }
+.duo h3 { margin: 0 0 30px; font: 700 26px/1.3 var(--f); letter-spacing: .01em; color: var(--muted); }
+.duo .card.on h3 { color: #D9F0E0; }
+.duo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.duo li { font: 700 42px/1.35 var(--f); letter-spacing: -.03em; }
+.duo .card:not(.on) li { color: var(--muted); }
+.duo .card p.big { margin: 0 0 14px; color: var(--ink); font: 800 44px/1.3 var(--f); letter-spacing: -.03em; }
+.duo .card p { margin: 0; font: 500 28px/1.65 var(--f); color: var(--muted); }
+
+/* 해결 흐름 */
+.flow { display: flex; gap: 20px; align-items: center; margin-top: 56px; }
+.flow .st { padding: 24px 30px; border-radius: 24px; background: rgba(247,250,246,.08); border: 2px solid rgba(247,250,246,.28); font: 600 27px/1.45 var(--f); }
+.flow .st b { display: block; font: 800 22px/1 var(--f); color: var(--mint); margin-bottom: 12px; }
+.flow .arr { width: 40px; height: 2px; background: rgba(247,250,246,.6); position: relative; }
+.flow .arr::after { content: ''; position: absolute; right: -2px; top: -7px; border: 8px solid transparent; border-left: 12px solid rgba(247,250,246,.6); }
+
+/* 센서 상태 배치도 */
+.room { left: 860px; top: 196px; width: 960px; height: 760px; border: 6px solid #ABC1B2; border-radius: 34px; background: var(--paper); }
+.room .win { position: absolute; left: 0; right: 0; top: 0; height: 58px; border-radius: 28px 28px 0 0; background: #D7E5EC; border-bottom: 4px solid #ABC1B2; font: 600 24px/58px var(--f); text-align: center; letter-spacing: .4em; color: var(--muted); }
+.room .bar { position: absolute; left: 60px; right: 260px; top: 92px; height: 20px; border-radius: 10px; background: #D9BF94; }
+.tb { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 22px; font: 800 32px/1.1 var(--f); border: 4px solid transparent; }
+.tb.round { border-radius: 50%; }
+.tb small { font: 600 21px/1.1 var(--f); }
+.tb .l-u, .tb .l-a, .tb .l-f, .tb .t { display: none; }
+.tb[data-st="u"] { background: var(--used); color: var(--ink); }
+.tb[data-st="u"] .l-u { display: block; }
+.tb[data-st="a"] { background: var(--paper); border: 4px dashed var(--away); color: var(--away); }
+.tb[data-st="a"] .l-a, .tb[data-st="a"] .t { display: block; }
+.tb[data-st="f"] { background: var(--green); color: #fff; }
+.tb[data-st="f"] .l-f { display: block; }
+.tb .t { font: 600 22px/1 var(--mono); }
+.room .counter { position: absolute; right: 40px; top: 150px; width: 170px; height: 300px; border: 4px solid #ABC1B2; border-radius: 20px; background: #EAF1EB; font: 700 26px/1 var(--f); writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; letter-spacing: .3em; }
+.room .door { position: absolute; right: 60px; bottom: 36px; font: 700 24px/1 var(--f); color: var(--muted); }
+.states { display: flex; align-items: center; gap: 16px; margin-top: 44px; }
+.states .chip { opacity: .35; }
+.states[data-lit="u"] .c-u, .states[data-lit="a"] .c-a, .states[data-lit="f"] .c-f { opacity: 1; transform: scale(1.06); }
+.states .gt { font: 600 32px/1 var(--f); color: var(--soft); }
+.log { margin-top: 36px; width: 660px; padding: 26px 30px; border-radius: 24px; background: var(--ink); color: #CFE3D4; font: 500 21px/1.75 var(--mono); }
+.log div { white-space: nowrap; }
+.log .ok { color: var(--mint); } .log .warn { color: #F2B27A; } .log .c { color: #8FA597; }
+
+/* 상세 패널 */
+.panel { position: absolute; height: 420px; }
+.panel .pg { position: absolute; inset: 0; }
+.panel .idx { font: 800 28px/1 var(--f); color: var(--away); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.panel h3 { margin: 20px 0 22px; font: 800 60px/1.25 var(--f); letter-spacing: -.035em; }
+.panel p { margin: 0; font: 500 30px/1.65 var(--f); color: var(--muted); max-width: 860px; }
+.dots { position: absolute; display: flex; gap: 12px; }
+.dots i { width: 56px; height: 8px; border-radius: 4px; background: var(--used); }
+
+/* 그래프 */
+.chart { left: 900px; top: 250px; width: 900px; height: 480px; }
+.chart .bars { position: absolute; left: 0; right: 0; bottom: 56px; top: 0; display: flex; align-items: flex-end; gap: 14px; border-bottom: 2px solid var(--ink); }
+.chart .bars i { flex: 1; background: #C3D6C9; border-radius: 10px 10px 0 0; transform-origin: 50% 100%; }
+.chart .bars i.hot { background: var(--green); } .chart .bars i.warm { background: #7F9C89; }
+.chart .ax { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; }
+.chart .ax span { flex: 1; text-align: center; font: 600 22px/40px var(--f); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .cnote { position: absolute; right: 0; top: -46px; font: 600 21px/1 var(--f); color: var(--soft); }
+.callout { position: absolute; padding: 14px 22px; border-radius: 16px; background: var(--ink); color: #fff; font: 700 24px/1.3 var(--f); white-space: nowrap; }
+.callout::after { content: ''; position: absolute; left: 50%; bottom: -12px; margin-left: -10px; border: 10px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+.tiles { position: absolute; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.tiles .card { padding: 28px 30px; }
+.tiles .big { font: 800 64px/1 var(--f); color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.tiles .big small { font: 700 28px/1 var(--f); margin-left: 6px; color: var(--ink); letter-spacing: -.02em; }
+.tiles p { margin: 14px 0 0; font: 500 23px/1.5 var(--f); color: var(--muted); }
+
+/* 알림 */
+.toggle { position: absolute; width: 12.8%; aspect-ratio: 100 / 60; border-radius: 999px; background: #D3E1D6; }
+.toggle i { position: absolute; top: 8%; left: 6%; height: 84%; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.noti { position: absolute; width: 580px; padding: 24px 28px; border-radius: 28px; background: rgba(247,250,246,.97); box-shadow: 0 30px 60px -24px rgba(21,41,29,.5); display: grid; grid-template-columns: 68px 1fr; gap: 20px; align-items: center; z-index: 5; }
+.noti .ic { width: 68px; height: 68px; border-radius: 18px; background: var(--green); display: grid; place-items: center; }
+.noti b { display: block; font: 700 27px/1.35 var(--f); letter-spacing: -.02em; }
+.noti span { font: 500 23px/1.45 var(--f); color: var(--muted); }
+.noti small { position: absolute; right: 26px; top: 22px; font: 500 19px/1 var(--f); color: var(--soft); }
+
+/* 시장: 동심원 */
+.rings { position: absolute; }
+.rings .rg { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+.rings .rg span { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 999px; background: var(--paper); font: 700 22px/1 var(--f); white-space: nowrap; box-shadow: 0 10px 24px -14px rgba(21,41,29,.5); }
+.rings .dot { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; }
+.stage3 { display: grid; gap: 22px; margin-top: 48px; }
+.stage3 .row { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: baseline; }
+.stage3 .tag { font: 800 22px/1.4 var(--f); color: var(--away); letter-spacing: .02em; }
+.stage3 b { display: block; font: 700 32px/1.4 var(--f); letter-spacing: -.025em; }
+.stage3 p { margin: 6px 0 0; font: 500 24px/1.55 var(--f); color: var(--muted); }
+
+/* 첫 시장: 교통대 클레이 지도 */
+.kmap { position: absolute; border-radius: 40px; overflow: hidden; background: #DDF1E4; box-shadow: 0 50px 90px -40px rgba(21,41,29,.5); }
+.kmap > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.kmap svg.r800 { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.kmap .r800 circle { fill: rgba(46,122,78,.12); stroke: var(--away); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.mchip { position: absolute; transform: translate(-50%, -50%); padding: 10px 18px; border-radius: 999px; background: var(--paper); color: var(--ink); font: 700 21px/1 var(--f); white-space: nowrap; box-shadow: 0 12px 26px -14px rgba(21,41,29,.55); z-index: 3; }
+.mchip.r8 { background: var(--away); color: #fff; }
+.mchip.gate { background: var(--ink); color: #fff; }
+.gpin { position: absolute; width: 34px; height: 34px; margin: -34px 0 0 -17px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--ink); box-shadow: 0 8px 14px rgba(0,0,0,.3); z-index: 3; }
+.gpin::after { content: ''; position: absolute; left: 10px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+.spin { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,.28); z-index: 2; }
+.legend { position: absolute; left: 22px; bottom: 22px; display: flex; gap: 10px; z-index: 3; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; background: rgba(247,250,246,.92); font: 700 19px/1 var(--f); }
+.legend i { width: 14px; height: 14px; border-radius: 50%; }
+.kmap .aicap { right: 22px; bottom: 76px; }
+
+/* 수익 모델 */
+.bm { position: absolute; display: grid; gap: 22px; }
+.bm .card { display: grid; grid-template-columns: 120px 1fr; gap: 26px; align-items: center; padding: 26px 34px 26px 22px; }
+.bm .card img { width: 120px; height: auto; }
+.bm .who { font: 700 22px/1 var(--f); color: var(--away); letter-spacing: .02em; }
+.bm h3 { margin: 10px 0 8px; font: 800 36px/1.3 var(--f); letter-spacing: -.03em; }
+.bm p { margin: 0; font: 500 24px/1.55 var(--f); color: var(--muted); }
+.bm .tbd { color: var(--away); font-weight: 700; }
+.badge { display: inline-block; padding: 9px 16px; border-radius: 10px; background: #F6E6D6; color: var(--away); font: 700 21px/1 var(--f); }
+
+/* 바이브코딩 */
+.vsteps { display: grid; gap: 26px; margin-top: 44px; }
+.stats { position: absolute; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stats .card { padding: 24px 28px; }
+.stats .big { font: 800 56px/1 var(--f); color: var(--green); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.stats .big small { font: 700 26px/1; margin-left: 4px; color: var(--ink); }
+.stats p { margin: 12px 0 0; font: 500 22px/1.45 var(--f); color: var(--muted); }
+
+/* 구조도 */
+.sys { left: 0; top: 0; width: 1920px; height: 1080px; }
+.node { position: absolute; width: 320px; padding: 24px 28px; border-radius: 26px; background: var(--paper); border: 2px solid var(--ink); }
+.node b { display: block; font: 800 32px/1.25 var(--f); letter-spacing: -.03em; }
+.node span { display: block; font: 500 21px/1.5 var(--f); color: var(--muted); margin-top: 8px; }
+.node.hot { background: var(--ink); color: var(--paper); }
+.node.hot span { color: var(--mint); }
+.node .nic { position: absolute; right: -34px; top: -44px; width: 104px; height: auto; filter: drop-shadow(0 12px 12px rgba(21,41,29,.2)); }
+.edge { fill: none; stroke: var(--ink); stroke-width: 3; }
+.edge.dash { stroke-dasharray: 10 10; }
+.pulse { fill: var(--away); }
+.elab { position: absolute; padding: 8px 16px; border-radius: 12px; background: var(--ground); font: 500 20px/1.2 var(--mono); color: var(--ink); white-space: nowrap; }
+
+/* 코드 */
+.code { width: 980px; margin-top: 44px; padding: 40px 44px; border-radius: 30px; background: var(--ink); color: #E4EFE6; font: 500 26px/1.75 var(--mono); white-space: pre-wrap; word-break: break-all; min-height: 330px; }
+.code .k { color: var(--mint); } .code .s { color: #F2C28F; }
+.caret { display: inline-block; width: 14px; height: 30px; background: var(--mint); vertical-align: -5px; animation: blink 1s steps(1) infinite; }
+
+/* 로드맵 */
+.road { position: absolute; left: 120px; right: 120px; top: 400px; display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+.road .card { position: relative; padding: 46px 52px 48px; }
+.road .card img.ci { position: absolute; right: 30px; top: -64px; width: 150px; height: auto; filter: drop-shadow(0 18px 18px rgba(21,41,29,.22)); }
+.road h3 { margin: 0 0 26px; font: 800 34px/1.3 var(--f); letter-spacing: -.03em; }
+.road ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.road li { display: grid; grid-template-columns: 36px 1fr; gap: 16px; font: 600 27px/1.45 var(--f); letter-spacing: -.02em; }
+.road li i { width: 36px; height: 36px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center; font: 800 19px/1 var(--f); font-style: normal; color: #fff; background: var(--green); }
+.road .nx li i { background: var(--away); }
+.road li small { display: block; font: 500 22px/1.5 var(--f); color: var(--muted); }
+
+/* 마무리 */
+.qr { position: absolute; width: 320px; padding: 28px; border-radius: 34px; background: var(--paper); text-align: center; z-index: 3; box-shadow: 0 30px 60px -26px rgba(21,41,29,.5); }
+.qr #qr { width: 264px; height: 264px; margin: 0 auto; }
+.qr #qr img, .qr #qr canvas { width: 264px !important; height: 264px !important; }
+.qr p { margin: 16px 0 0; font: 600 21px/1.4 var(--mono); color: var(--ink); }
+
+/* 조작 */
+#bar { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--away); width: 0; transition: width .4s; z-index: 20; }
+#ui { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px; z-index: 21; opacity: 0; transition: opacity .3s; }
+body.show-ui #ui { opacity: 1; }
+#ui button { font: 600 14px/1 var(--f); color: var(--ink); background: rgba(247,250,246,.92); border: 1px solid rgba(21,41,29,.25); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+#ui button:focus-visible { outline: 2px solid var(--away); outline-offset: 2px; }
+#ui #pg { font-variant-numeric: tabular-nums; }
+#hint { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); font: 600 14px/1 var(--f); color: var(--muted); background: rgba(247,250,246,.9); padding: 10px 16px; border-radius: 999px; z-index: 21; transition: opacity .6s; pointer-events: none; white-space: nowrap; }
+.ping { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 4px solid var(--away); animation: ping 1.8s ease-out infinite; z-index: 4; }
+.ping.b { animation-delay: .9s; }
+@keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .floaty, .caret, .ping, .typer i { animation: none !important; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="d-ast" viewBox="0 0 60 60"><path pathLength="1" d="M31 4 C30 20 29 38 30 57"/><path pathLength="1" d="M6 17 C20 25 38 34 54 43"/><path pathLength="1" d="M53 15 C40 25 20 35 6 44"/></symbol>
+    <symbol id="d-squig" viewBox="0 0 120 60"><path pathLength="1" d="M4 44 C14 10 34 6 32 30 C30 52 52 54 58 30 C64 6 86 4 86 28 C86 48 104 52 116 22"/></symbol>
+    <symbol id="d-loop" viewBox="0 0 130 70"><path pathLength="1" d="M6 52 C30 10 92 8 82 42 C74 66 40 62 52 38 C64 14 108 20 126 50"/></symbol>
+    <symbol id="d-star" viewBox="0 0 80 84"><path pathLength="1" d="M40 4 C44 22 48 30 52 32 C60 34 70 34 77 33 C68 42 60 48 58 52 C58 60 62 70 66 80 C56 72 46 64 40 62 C34 64 22 72 14 80 C18 70 22 60 22 52 C18 46 10 40 3 33 C12 34 24 34 30 32 C34 28 37 18 40 4"/></symbol>
+    <symbol id="d-under" viewBox="0 0 300 30"><path pathLength="1" d="M4 18 C60 8 130 6 200 12 C240 16 270 14 296 8 M30 26 C100 18 180 18 260 22"/></symbol>
+  </defs>
+</svg>
+
+<div id="viewport"><div id="stage">
+
+<!-- 표지 -->
+<section class="slide" data-build="cover">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">바이브코딩 · 창업 발표</span><span class="hr">2026-12-16</span></div>
+  <div class="stack" style="left:120px;top:210px;width:820px">
+    <span class="chip soft tagc">학교 앞 빈자리 안내 서비스</span>
+    <h1 class="cover-title" style="margin-top:36px">자리<br>있어<span class="q">?</span></h1>
+    <p class="cover-sub">학교 앞 카페와 식당의 빈 테이블을<br><b>가기 전에</b> 확인하는 앱</p>
+  </div>
+  <img class="mascot mw" src="img/mascot-base.webp" alt="" style="left:640px;top:440px;width:240px">
+  <svg class="doodle" style="left:740px;top:240px;width:80px;height:80px;color:var(--ink)"><use href="#d-ast"/></svg>
+  <svg class="doodle" style="left:1720px;top:900px;width:84px;height:88px;color:var(--ink)"><use href="#d-star"/></svg>
+  <div class="phone ph a" style="left:1000px;top:300px;width:300px;transform:rotate(-7deg)"><div class="floaty b"><div class="scr"><img src="img/list.jpg" alt="가게 목록 화면"></div></div></div>
+  <div class="phone ph c" data-sb="#FFFFFF" style="left:1520px;top:300px;width:300px;transform:rotate(7deg)"><div class="floaty c"><div class="scr"><img src="img/detail.jpg" alt="가게 상세 화면"></div></div></div>
+  <div class="phone ph main" style="left:1230px;top:190px;width:360px"><div class="scr"><img src="img/intro1.jpg" alt="첫 화면"><img class="alt" src="img/intro2.jpg" alt="센서 안내 화면"><img class="alt" src="img/school.jpg" alt="학교 고르기 화면"></div></div>
+</section>
+
+<!-- 목차 -->
+<section class="slide" data-build="toc">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">목차</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px"><h2 class="h l ttl">오늘 발표 <em>순서</em></h2></div>
+  <div class="toc">
+    <div class="col"><img src="img/icon-crowd.webp" alt=""><div class="n">01</div><h3>문제</h3><p>학교 앞 빈자리는 가 봐야 알아요.</p></div>
+    <div class="col"><img src="img/icon-sensor.webp" alt=""><div class="n">02</div><h3>해결</h3><p>테이블 센서가 빈자리를 알려줘요.</p></div>
+    <div class="col"><img src="img/icon-phone.webp" alt=""><div class="n">03</div><h3>제품</h3><p>실제 앱을 쓰는 장면으로 봐요.</p></div>
+    <div class="col"><img src="img/icon-coins.webp" alt=""><div class="n">04</div><h3>사업</h3><p>어디서 시작하고 어떻게 벌지.</p></div>
+    <div class="col"><img src="img/icon-laptop.webp" alt=""><div class="n">05</div><h3>만든 방법</h3><p>바이브코딩 과정과 다음 단계.</p></div>
+  </div>
+</section>
+
+<!-- 문제: 장면 -->
+<section class="slide full" data-build="scene">
+  <img class="bg" src="img/clay-crowded.jpg" alt="점심시간 학생들로 꽉 찬 학교 앞 카페, 쟁반을 든 학생이 자리를 찾고 있다">
+  <div class="veil"></div>
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">01 문제</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:290px;width:700px">
+    <p class="kick">점심시간, 학교 앞 카페</p>
+    <h2 class="h xl ttl">자리,<br>있을까?</h2>
+    <p class="lead">음료를 받아 들고 돌아섰는데<br>빈 테이블이 하나도 없어요.</p>
+  </div>
+  <span class="aicap">AI 생성 이미지</span>
+</section>
+
+<!-- 문제: 헛걸음 -->
+<section class="slide" data-build="walk">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">01 문제</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px;width:600px">
+    <p class="kick">수업 끝나고, 쉬는 시간</p>
+    <h2 class="h l ttl">빈자리는<br><em>가 봐야</em> 압니다</h2>
+  </div>
+  <div class="misscard" style="left:120px;top:560px;width:580px">
+    <div class="top"><img src="img/icon-walk.webp" alt=""><span class="num">0</span><span class="u">번 헛걸음</span></div>
+    <ol><li class="t1">정문 앞 카페<span class="r full">만석</span></li><li class="t2">후문 밥집<span class="r full">만석</span></li><li class="t3">도서관 옆 카페<span class="r free">빈자리 3</span></li></ol>
+  </div>
+  <div class="dio" style="left:760px;top:170px;width:1100px;height:733px">
+    <img src="img/diorama.jpg" alt="교문 앞 강의동, 카페, 식당, 도서관이 모인 미니어처 거리">
+    <svg class="routes" viewBox="0 0 1536 1024" preserveAspectRatio="none">
+      <defs>
+        <mask id="wm1" maskUnits="userSpaceOnUse"><path class="mk" d="M610 690 C 690 610, 720 520, 665 430 S 565 330, 520 282" fill="none" stroke="#fff" stroke-width="30"/></mask>
+        <mask id="wm2" maskUnits="userSpaceOnUse"><path class="mk" d="M520 282 C 600 240, 760 226, 880 228 S 1020 244, 1062 262" fill="none" stroke="#fff" stroke-width="30"/></mask>
+        <mask id="wm3" maskUnits="userSpaceOnUse"><path class="mk" d="M1062 262 C 1082 330, 1042 420, 982 480 S 902 572, 905 632" fill="none" stroke="#fff" stroke-width="30"/></mask>
+      </defs>
+      <path class="rt" mask="url(#wm1)" d="M610 690 C 690 610, 720 520, 665 430 S 565 330, 520 282"/>
+      <path class="rt" mask="url(#wm2)" d="M520 282 C 600 240, 760 226, 880 228 S 1020 244, 1062 262"/>
+      <path class="rt" mask="url(#wm3)" d="M1062 262 C 1082 330, 1042 420, 982 480 S 902 572, 905 632"/>
+    </svg>
+    <div class="pin p1" style="left:33%;top:14%">정문 앞 카페<small>카페 · 도보 2분</small><b class="st full">만석</b></div>
+    <div class="pin p2" style="left:73%;top:8%">후문 밥집<small>한식 · 도보 4분</small><b class="st full">만석</b></div>
+    <div class="pin p3" style="left:62%;top:47%">도서관 옆 카페<small>카페 · 도보 6분</small><b class="st free">빈자리 3</b></div>
+    <div class="walker"><img class="w0" src="img/mascot-base.webp" alt=""><img class="w1" src="img/mascot-sad.webp" alt=""><img class="w2" src="img/mascot-celebrate.webp" alt=""></div>
+    <span class="aicap">AI 생성 이미지</span>
+  </div>
+</section>
+
+<!-- 문제: 지금의 대안 -->
+<section class="slide" data-build="vs">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">01 문제 · 지금의 대안</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px">
+    <p class="kick">이미 있는 지도 앱으로는</p>
+    <h2 class="h l ttl">지금 <em>빈 테이블</em>이 있는지는<br>알 수 없어요</h2>
+  </div>
+  <div class="duo" style="top:560px">
+    <div class="card a"><img class="ci" src="img/icon-mappin.webp" alt=""><h3>지도 앱이 알려주는 것</h3><ul><li>가게 위치와 거리</li><li>영업시간</li><li>리뷰와 사진</li></ul></div>
+    <div class="card on b"><img class="ci" src="img/icon-question.webp" alt=""><h3>학생이 알고 싶은 것</h3><ul><li>지금 빈 테이블이 있나</li><li>우리 인원이 앉을 수 있나</li><li>언제쯤 한산해지나</li></ul></div>
+  </div>
+</section>
+
+<!-- 문제: 가설 -->
+<section class="slide" data-build="persona">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">01 문제 · 고객</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px">
+    <p class="kick">우리가 세운 가설</p>
+    <h2 class="h l ttl">이 불편을 가장 크게 느끼는 <em>두 사람</em></h2>
+  </div>
+  <div class="duo" style="top:520px">
+    <div class="card"><img class="ci" src="img/icon-student.webp" alt=""><h3>학생</h3><p class="big">쉬는 시간이 짧아요</p><p>수업 사이에 학교 앞 가게로 한꺼번에 몰려요. 헛걸음 한 번이면 쉬는 시간이 그만큼 줄어요.</p></div>
+    <div class="card"><img class="ci" src="img/icon-store.webp" alt=""><h3>가게</h3><p class="big">빈자리가 있어도 몰라요</p><p>밖에서는 꽉 차 보여서, 자리가 나도 손님이 그냥 지나칠 수 있어요.</p></div>
+  </div>
+  <p class="note abs" style="left:120px;top:950px">인터뷰와 설문으로 확인할 가설이에요.</p>
+</section>
+
+<!-- 해결 -->
+<section class="slide deep" data-build="claim">
+  <div class="hd" style="color:#CFE3D4"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">02 해결</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:210px;width:1100px">
+    <h2 class="h xl ttl" style="color:var(--paper)">가기 전에,<br><em>앉을 자리</em>부터.</h2>
+    <p class="lead" style="max-width:860px">자리있어?는 테이블 센서 신호를 받아<br>학교 앞 가게의 빈 테이블을 바로 보여줘요.</p>
+    <div class="flow">
+      <div class="st"><b>1</b>센서가<br>앉음·일어남 감지</div><i class="arr"></i>
+      <div class="st"><b>2</b>서버에<br>바로 저장</div><i class="arr"></i>
+      <div class="st"><b>3</b>앱에<br>몇 초 안에 반영</div>
+    </div>
+  </div>
+  <img class="mascot mp" src="img/mascot-point.webp" alt="" style="left:1150px;top:700px;width:250px">
+  <div class="phone ph" style="left:1420px;top:180px;width:370px;transform:rotate(5deg)"><div class="floaty"><div class="scr"><img src="img/intro2.jpg" alt="센서 안내 화면"></div></div></div>
+</section>
+
+<!-- 해결: 센서 -->
+<section class="slide" data-build="device">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">02 해결 · 테이블 센서</span><span class="hr">00</span></div>
+  <div class="art pc" style="left:80px;top:168px;width:1040px;height:840px"><img src="img/clay-sensor.jpg" alt="카페 테이블 모서리에 붙은 작은 원형 센서"><span class="aicap">AI 생성 콘셉트 이미지</span></div>
+  <i class="wave" style="left:600px;top:560px"></i><i class="wave" style="left:600px;top:560px"></i><i class="wave" style="left:600px;top:560px"></i>
+  <span class="ptag pk" style="left:640px;top:420px">occupied: true</span>
+  <div class="stack" style="left:1200px;top:220px;width:640px">
+    <p class="kick">테이블마다</p>
+    <h2 class="h l ttl">작은 센서<br><em>하나</em>면 돼요</h2>
+  </div>
+  <div class="feats" style="left:1200px;top:600px;width:640px">
+    <div class="feat"><span class="n">1</span><div><h3>재실 감지 + 와이파이</h3><p>손님이 앉았는지, 일어났는지만 서버로 보내요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>가게 ID와 센서 키</h3><p>등록된 가게의 센서만 신호를 보낼 수 있어요.</p></div></div>
+  </div>
+</section>
+
+<!-- 해결: 상태 -->
+<section class="slide" data-build="sensor">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">02 해결 · 작동 원리</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px;width:700px">
+    <p class="kick">테이블 하나의 하루</p>
+    <h2 class="h m ttl">일어난 자리는<br>바로 <em>빈자리</em>가<br>되지 않아요</h2>
+    <div class="states"><span class="chip used line c-u">앉음</span><span class="gt">›</span><span class="chip away c-a">잠시 비움</span><span class="gt">›</span><span class="chip green c-f">빈자리</span></div>
+    <div class="log">
+      <div class="c">// 테이블 센서 → 서버</div>
+      <div class="l1">POST /api/sensor  table 2 · occupied: <span class="ok">true</span></div>
+      <div class="l2">POST /api/sensor  table 1 · occupied: <span class="warn">false</span></div>
+      <div class="l3 warn">→ 1번 테이블, 15분 동안 잠시 비움</div>
+      <div class="l4 ok">→ 15분 지남 · 빈자리로 바꾸고 알림</div>
+    </div>
+  </div>
+  <div class="room abs">
+    <div class="win">창 가</div><div class="bar"></div>
+    <div class="tb round t1" data-st="u" style="left:70px;top:150px;width:150px;height:150px">1<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small><span class="t">15:00</span></div>
+    <div class="tb round t2" data-st="f" style="left:260px;top:150px;width:150px;height:150px">2<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small></div>
+    <div class="tb round t3" data-st="u" style="left:450px;top:150px;width:150px;height:150px">3<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small></div>
+    <div class="tb t4" data-st="f" style="left:70px;top:360px;width:250px;height:140px">4<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small></div>
+    <div class="tb t5" data-st="u" style="left:360px;top:360px;width:250px;height:140px">5<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small></div>
+    <div class="tb t6" data-st="f" style="left:70px;top:550px;width:400px;height:140px">6<small class="l-u">사용 중</small><small class="l-a">잠시 비움</small><small class="l-f">빈자리</small></div>
+    <div class="counter">카운터</div><div class="door">입구 ↘</div>
+  </div>
+  <img class="mascot mwait" src="img/mascot-wait.webp" alt="" style="left:1530px;top:640px;width:230px">
+  <p class="note abs" style="left:860px;top:976px">잠시 비움 시간은 가게마다 5 · 10 · 15 · 20분 중에서 정해요(기본 15분). 서버가 1분마다 확인해요.</p>
+</section>
+
+<!-- 제품: 학교 찾기 -->
+<section class="slide" data-build="school">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 학교 찾기</span><span class="hr">00</span></div>
+  <div class="camwin" style="left:40px;width:760px"><div class="phone ph demo" style="left:165px;top:22px;width:430px"><div class="scr"><img src="img/school.jpg" alt="학교 고르기 화면"><img class="alt" src="img/search.jpg" alt="학교 검색 결과"><img class="alt" src="img/list.jpg" alt="가게 목록"></div></div></div>
+  <img class="icon3d i1" src="img/icon-mappin.webp" alt="" style="left:1640px;top:160px;width:190px">
+  <div class="stack" style="left:880px;top:210px">
+    <p class="kick">처음 켜면</p>
+    <h2 class="h l ttl">다니는 학교부터<br><em>고릅니다</em></h2>
+  </div>
+  <div class="feats sync" style="left:880px;top:540px;width:880px">
+    <div class="feat"><span class="n">1</span><div><h3>줄임말로 찾기</h3><p>‘교통대’, ‘충북대’처럼 줄여 써도 찾아요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>캠퍼스별로 따로</h3><p>캠퍼스가 여러 곳이면 나눠서 보여줘요.</p></div></div>
+    <div class="feat"><span class="n">3</span><div><h3>정문에서 가까운 가게</h3><p>고르는 순간 정문 기준으로 가게 목록이 떠요.</p></div></div>
+  </div>
+</section>
+
+<!-- 제품: 목록 -->
+<section class="slide" data-build="list">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 목록</span><span class="hr">00</span></div>
+  <div class="camwin" style="left:40px;width:760px"><div class="phone ph demo" style="left:165px;top:22px;width:430px"><div class="scr"><img class="tall" src="img/list-tall.jpg" alt="가게 목록 전체"></div></div></div>
+  <img class="icon3d i1" src="img/icon-phone.webp" alt="" style="left:1660px;top:160px;width:170px">
+  <div class="stack" style="left:880px;top:210px">
+    <p class="kick">지금 앉을 수 있는 곳</p>
+    <h2 class="h m ttl">몇 명이서 가는지 고르면<br><em>앉을 수 있는 곳</em>만</h2>
+  </div>
+  <div class="feats sync" style="left:880px;top:520px;width:900px">
+    <div class="feat"><span class="n">1</span><div><h3>인원별 빈자리</h3><p>혼자 · 2명 · 3~4명 · 5명+ 에 맞는 빈 테이블을 세어요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>필터</h3><p>카페 · 음식점 · 혼자 앉기 · 단골 · 카공으로 좁혀요.</p></div></div>
+    <div class="feat"><span class="n">3</span><div><h3>도착할 때의 자리 가능성</h3><p>도보 시간과 시간대별 혼잡 기록으로 ‘높음 · 보통’을 알려줘요.</p></div></div>
+  </div>
+</section>
+
+<!-- 제품: 지도 -->
+<section class="slide" data-build="map">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 지도</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:210px">
+    <p class="kick">목록 옆 지도 탭</p>
+    <h2 class="h l ttl">핀마다<br><em>빈자리 수</em>가<br>붙어 있어요</h2>
+  </div>
+  <div class="feats sync" style="left:120px;top:610px;width:860px">
+    <div class="feat"><span class="n">1</span><div><h3>‘빈 3’ 라벨</h3><p>지도 핀에 가게별 빈자리 수가 붙어요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>‘만석’은 빨간 핀</h3><p>자리 없는 가게는 멀리서도 걸러져요.</p></div></div>
+    <div class="feat"><span class="n">3</span><div><h3>정문 위치 고치기</h3><p>기준점이 어긋나면 학생이 직접 옮겨요.</p></div></div>
+  </div>
+  <img class="icon3d i1" src="img/icon-mappin.webp" alt="" style="left:860px;top:180px;width:190px">
+  <div class="camwin" style="left:1080px;width:800px"><div class="phone ph demo" style="left:185px;top:22px;width:430px"><div class="scr"><img src="img/map.jpg" alt="지도 화면"><div class="ping" style="left:50%;top:60%"></div><div class="ping b" style="left:50%;top:60%"></div><div class="ping" style="left:45%;top:75.5%"></div><div class="ping b" style="left:45%;top:75.5%"></div></div></div></div>
+</section>
+
+<!-- 제품: 상세 -->
+<section class="slide" data-build="detail">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 가게 상세</span><span class="hr">00</span></div>
+  <div class="camwin" style="left:40px;width:760px"><div class="phone ph demo" data-sb="#FFFFFF" style="left:165px;top:22px;width:430px"><div class="scr"><img class="tall" src="img/detail-tall.jpg" alt="가게 상세 전체"></div></div></div>
+  <div class="stack" style="left:880px;top:210px">
+    <p class="kick">가게를 누르면</p>
+    <h2 class="h s ttl">한 화면에서 <em>지금</em>과 <em>나중</em>을 봐요</h2>
+  </div>
+  <div class="panel" style="left:880px;top:430px;width:920px">
+    <div class="pg"><div class="idx">1 / 4</div><h3>도착할 때도<br>자리가 있을까</h3><p>“지금 출발하면 도보 3분, 4시 48분 도착.” 걷는 동안의 변화까지 따져 자리 가능성을 알려줘요.</p></div>
+    <div class="pg"><div class="idx">2 / 4</div><h3>테이블 배치도</h3><p>가게 배치 그대로 빈자리 · 사용 중 · 잠시 비움을 칠해요. 잠시 비운 자리는 시간이 지나면 빈자리로 바뀌어요.</p></div>
+    <div class="pg"><div class="idx">3 / 4</div><h3>방금 다녀왔나요?</h3><p>“자리 있었어요 / 없었어요”를 로그인 없이 남겨요. 같은 사람은 가게마다 30분에 한 번이에요.</p></div>
+    <div class="pg"><div class="idx">4 / 4</div><h3>시간대별 혼잡도</h3><p>평일과 주말을 나눠 붐비는 시간과 손님이 빠지는 시간을 보여줘요.</p></div>
+  </div>
+  <div class="dots" style="left:880px;top:900px"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- 제품: 알림 -->
+<section class="slide" data-build="push">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 알림</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:210px;width:760px">
+    <p class="kick">만석이어도 괜찮아요</p>
+    <h2 class="h l ttl">자리가 나면<br><em>휴대폰이 먼저</em><br>알려줘요</h2>
+  </div>
+  <div class="feats" style="left:120px;top:640px;width:740px;gap:30px">
+    <div class="feat"><span class="n">1</span><div><h3>단골 · 알림 신청한 가게</h3><p>빈자리가 나는 순간 웹 푸시 알림이 와요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>설치 없이 웹으로</h3><p>안드로이드 Chrome은 바로, 아이폰은 홈 화면에 추가한 뒤(iOS 16.4 이상).</p></div></div>
+  </div>
+  <div class="art pc" style="left:1000px;top:170px;width:820px;height:820px"><img src="img/clay-notify.jpg" alt="카페 앞에서 휴대폰 알림을 보고 웃는 학생"><span class="aicap">AI 생성 이미지</span></div>
+  <div class="phone ph pa" data-sb="#FFFFFF" style="left:890px;top:380px;width:300px;transform:rotate(-5deg)"><div class="scr"><img src="img/settings.jpg" alt="설정 화면"><div class="toggle tg" style="left:77.5%;top:40.7%"><i></i></div></div></div>
+  <img class="icon3d bell" src="img/icon-bell.webp" alt="" style="left:1660px;top:120px;width:160px;z-index:7">
+  <div class="noti" style="left:1220px;top:220px"><div class="ic"><svg width="42" height="42" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4"><circle cx="22" cy="22" r="15"/><circle cx="22" cy="22" r="5" fill="#fff"/></svg></div><div><b>드랍바이에 빈자리가 났어요</b><span>1번 1인석 · 지금 가면 앉을 수 있어요</span></div><small>지금</small></div>
+</section>
+
+<!-- 제품: 혼잡 -->
+<section class="slide" data-build="crowd">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">03 제품 · 데이터</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:210px;width:700px">
+    <p class="kick">센서 기록이 쌓이면</p>
+    <h2 class="h m ttl">붐비는 시간과<br><em>빠지는 시간</em>이<br>보여요</h2>
+    <p class="lead" style="font-size:28px;max-width:660px">센서가 연결된 가게의 테이블 사용률을 평일 · 주말, 오전 9시부터 밤 10시까지 시간대별로 기록해요.</p>
+  </div>
+  <img class="icon3d i1" src="img/icon-clock.webp" alt="" style="left:700px;top:180px;width:170px">
+  <div class="chart abs">
+    <span class="cnote">예시 데이터 · 평일</span>
+    <div class="bars"></div><div class="ax"></div>
+    <div class="callout c1" style="left:438px;top:-6px">16시 가장 붐빔</div>
+    <div class="callout c2" style="left:572px;top:150px;background:var(--green)">18시부터 빠짐</div>
+  </div>
+  <div class="tiles" style="left:900px;top:790px;width:900px">
+    <div class="card"><div class="big"><span class="cnt" data-to="1">0</span><small>분마다</small></div><p>사용률을 한 번씩 기록</p></div>
+    <div class="card"><div class="big"><span class="cnt" data-to="30">0</span><small>분 이상</small></div><p>쌓인 시간대부터 표시</p></div>
+    <div class="card"><div class="big"><span class="cnt" data-to="20">0</span><small>일 기준</small></div><p>오래된 기록은 덜 반영</p></div>
+  </div>
+</section>
+
+<!-- 사업: 첫 시장 -->
+<section class="slide" data-build="market">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">04 사업 · 첫 시장</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px;width:820px">
+    <p class="kick">어디서부터 시작하나</p>
+    <h2 class="h l ttl">한 학교 <em>정문 앞</em>에서<br>시작해요</h2>
+    <div class="stage3">
+      <div class="row r1"><span class="tag">1단계</span><div><b>국립한국교통대 충주캠퍼스 정문 800m</b><p>앱이 정문에서 가까운 카페 12곳 · 음식점 12곳을 불러와요.</p></div></div>
+      <div class="row r2"><span class="tag">2단계</span><div><b>같은 지역 대학가</b><p>학교 검색은 이미 여러 학교와 캠퍼스를 지원해요.</p></div></div>
+      <div class="row r3"><span class="tag">3단계</span><div><b>전국 대학가</b><p>학교마다 정문 기준으로 같은 방식을 그대로 써요.</p></div></div>
+    </div>
+  </div>
+  <div class="kmap" style="left:1090px;top:164px;width:690px;height:853px">
+    <img src="img/knut-map.jpg" alt="국립한국교통대 충주캠퍼스 주변을 클레이로 만든 지도: 강, 고속도로, 정문 앞 가게 거리, 충북선, 달천역">
+    <svg class="r800" viewBox="0 0 1128 1394" preserveAspectRatio="none"><circle pathLength="1" cx="495" cy="800" r="330"/></svg>
+    <span class="mchip campus" style="left:52%;top:24%">국립한국교통대 충주캠퍼스</span>
+    <span class="mchip r8" style="left:43.9%;top:33.7%">정문 800m</span>
+    <i class="gpin" style="left:43.9%;top:56.2%"></i>
+    <span class="mchip gate" style="left:43.9%;top:62.4%">정문</span>
+    <div class="legend"><span><i style="background:var(--green)"></i>카페 12곳</span><span><i style="background:var(--away)"></i>음식점 12곳</span></div>
+    <span class="aicap">실제 지도를 바탕으로 만든 AI 이미지</span>
+  </div>
+  <p class="note abs" style="left:120px;top:972px">2 · 3단계는 계획이에요. 시장 크기는 조사 후 채울게요.</p>
+</section>
+
+<!-- 사업: 수익 모델 -->
+<section class="slide" data-build="bm">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">04 사업 · 수익 모델</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px">
+    <p class="kick">수익 모델 <span class="badge" style="margin-left:10px">안 · 검증 전</span></p>
+    <h2 class="h l ttl">학생은 무료,<br><em>가게</em>가 구독해요</h2>
+  </div>
+  <div class="art pc" style="left:120px;top:560px;width:640px;height:440px"><img src="img/clay-owner.jpg" alt="태블릿으로 자리 현황을 보는 카페 사장님"><span class="aicap">AI 생성 이미지</span></div>
+  <div class="bm" style="left:840px;top:200px;width:960px">
+    <div class="card"><img src="img/icon-student.webp" alt=""><div><span class="who">학생</span><h3>모든 기능 무료</h3><p>빈자리 보기, 알림, 자리 제보를 돈 내지 않고 써요.</p></div></div>
+    <div class="card"><img src="img/icon-store.webp" alt=""><div><span class="who">가게</span><h3>센서 + 빈자리 노출 구독</h3><p>시간대별 이용률과 하루 조회 수 리포트를 함께 봐요. 월 <span class="tbd">[요금 TBD]</span></p></div></div>
+    <div class="card"><img src="img/icon-coins.webp" alt=""><div><span class="who">확장</span><h3>빈자리 알림 제휴</h3><p>알림을 받은 학생에게 가게가 혜택을 붙여요. <span class="tbd">[조건 TBD]</span></p></div></div>
+  </div>
+</section>
+
+<!-- 만든 방법: 바이브코딩 -->
+<section class="slide" data-build="vibe">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">05 만든 방법 · 바이브코딩</span><span class="hr">00</span></div>
+  <div class="art pc" style="left:80px;top:168px;width:900px;height:600px"><img src="img/clay-vibe.jpg" alt="노트북으로 AI와 대화하며 코드를 만드는 책상과 마스코트"><span class="aicap">AI 생성 이미지</span></div>
+  <div class="stats" style="left:80px;top:808px;width:900px">
+    <div class="card"><div class="big"><span class="cnt" data-to="641">0</span><small>줄</small></div><p>서버 코드 전체</p></div>
+    <div class="card"><div class="big"><span class="cnt" data-to="4">0</span><small>개</small></div><p>서버 파일</p></div>
+    <div class="card"><div class="big"><span class="cnt" data-to="1">0</span><small>분</small></div><p>예약 작업 주기</p></div>
+  </div>
+  <div class="stack" style="left:1060px;top:200px;width:780px">
+    <p class="kick">바이브코딩</p>
+    <h2 class="h m ttl">AI와 대화하며<br><em>직접</em> 만들었어요</h2>
+  </div>
+  <div class="feats" style="left:1060px;top:520px;width:780px;gap:30px">
+    <div class="feat"><span class="n">1</span><div><h3>화면 시제품</h3><p>claude.ai 디자인 시제품으로 화면과 동작 전체를 만들었어요.</p></div></div>
+    <div class="feat"><span class="n">2</span><div><h3>실제 앱으로 연결</h3><p>같은 파일에 로그인 · 서버 · 휴대폰 알림 · 네이버 지도를 붙였어요.</p></div></div>
+    <div class="feat"><span class="n">3</span><div><h3>서버와 배포</h3><p>Netlify Functions와 Blobs로 서버를 올리고, 1분마다 빈자리를 갱신해요.</p></div></div>
+  </div>
+</section>
+
+<!-- 만든 방법: 구조 -->
+<section class="slide" data-build="system">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">05 만든 방법 · 구조</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:196px"><h2 class="h s ttl">센서 신호가 <em>앱까지</em> 오는 길</h2></div>
+  <div class="sys abs">
+    <svg class="abs" width="1920" height="1080" style="left:0;top:0">
+      <path class="edge e1" d="M440 450 L680 450"/>
+      <path class="edge e2" d="M840 530 L840 690"/>
+      <path class="edge e3" d="M1000 430 L1240 430"/>
+      <path class="edge e4 dash" d="M1000 780 L1240 780"/>
+      <path class="edge e5 dash" d="M1400 700 L1400 530"/>
+      <path class="edge e6" d="M440 800 C 560 800, 600 500, 680 480"/>
+      <path class="edge e7" d="M1560 450 L1640 450"/>
+    </svg>
+    <div class="node n1" style="left:120px;top:380px"><img class="nic" src="img/icon-sensor.webp" alt=""><b>테이블 센서</b><span>재실 감지 + 와이파이</span></div>
+    <div class="node n2 hot" style="left:680px;top:380px"><img class="nic" src="img/icon-server.webp" alt=""><b>api.mjs</b><span>Netlify Functions<br>계정 · 가게 · 센서 · 제보</span></div>
+    <div class="node n3" style="left:680px;top:690px"><img class="nic" src="img/icon-database.webp" alt=""><b>Netlify Blobs</b><span>가게 · 실시간 테이블<br>혼잡 기록 · 알림 구독</span></div>
+    <div class="node n4" style="left:1240px;top:380px"><img class="nic" src="img/icon-phone.webp" alt=""><b>자리있어? 앱</b><span>PWA · index.html</span></div>
+    <div class="node n5" style="left:1240px;top:700px"><img class="nic" src="img/icon-clock.webp" alt=""><b>tick.mjs</b><span>1분마다 실행<br>잠시 비움 → 빈자리</span></div>
+    <div class="node n6" style="left:120px;top:730px"><img class="nic" src="img/icon-crowd.webp" alt=""><b>주변 가게</b><span>카카오 로컬<br>또는 OpenStreetMap</span></div>
+    <div class="node n7" style="left:1640px;top:380px;width:200px;padding:24px 22px"><b style="font-size:28px">네이버 지도</b><span>지도 탭</span></div>
+    <span class="elab l1" style="left:452px;top:400px">POST /api/sensor</span>
+    <span class="elab l3" style="left:1018px;top:380px">GET /api/stores</span>
+    <span class="elab l4" style="left:1040px;top:800px">읽고 저장</span>
+    <span class="elab l5" style="left:1420px;top:590px">웹 푸시 알림</span>
+    <span class="elab l6" style="left:440px;top:600px">GET /api/places</span>
+  </div>
+  <p class="note abs cap" style="left:120px;top:972px">서버는 Netlify에 함께 배포해요. 주변 가게 목록은 카카오는 하루, OpenStreetMap은 7일마다 새로 불러와요.</p>
+</section>
+
+<!-- 만든 방법: 센서 연결 -->
+<section class="slide" data-build="api">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">05 만든 방법 · 센서 연결</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px;width:1000px">
+    <p class="kick">센서 쪽에서 할 일</p>
+    <h2 class="h m ttl">상태가 바뀔 때<br><em>요청 한 번</em>이면 끝</h2>
+    <pre class="code"><span class="typed"></span><span class="caret"></span></pre>
+    <p class="note" style="margin-top:28px">table은 1번부터 세요. 여러 테이블은 "occupied": [true, false, …] 배열로 한 번에 보내요.</p>
+  </div>
+  <img class="icon3d i1" src="img/icon-sensor.webp" alt="" style="left:1060px;top:190px;width:190px">
+  <div class="phone ph" style="left:1320px;top:170px;width:390px;transform:rotate(3deg)"><div class="floaty"><div class="scr"><img src="img/sensor.jpg" alt="센서 테스트 페이지"></div></div></div>
+</section>
+
+<!-- 다음 단계 -->
+<section class="slide" data-build="road">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">05 다음 단계</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:200px">
+    <p class="kick">로드맵</p>
+    <h2 class="h l ttl">지금까지 만든 것, <em>다음에 할 것</em></h2>
+  </div>
+  <div class="road">
+    <div class="card dn"><img class="ci" src="img/icon-check.webp" alt=""><h3>완성</h3><ul>
+      <li><i>✓</i><span>학교 검색 · 목록 · 지도</span></li>
+      <li><i>✓</i><span>배치도 · 도착 예측 · 자리 제보</span></li>
+      <li><i>✓</i><span>혼잡 시간대 · 휴대폰 알림</span></li>
+      <li><i>✓</i><span>센서 연결 API · 1분 예약 작업</span></li>
+    </ul></div>
+    <div class="card nx"><img class="ci" src="img/icon-rocket.webp" alt=""><h3>다음</h3><ul>
+      <li><i>1</i><span>실제 가게에 센서 달기<small>가게를 서버에 등록하면 바로 실시간 빈자리가 보여요.</small></span></li>
+      <li><i>2</i><span>가게용 화면 다시 열기<small>이번 버전에서 뺀 사장님 화면을 구독 상품과 함께.</small></span></li>
+      <li><i>3</i><span>다른 학교로 넓히기<small>정문 기준 방식을 그대로 옮겨요.</small></span></li>
+    </ul></div>
+  </div>
+  <p class="note abs" style="left:120px;top:990px">센서 없는 주변 가게의 좌석 · 혼잡도는 화면에 ‘예시’로 표시하고, 설정에서 끌 수 있어요.</p>
+</section>
+
+<!-- 마무리 -->
+<section class="slide" data-build="end">
+  <div class="hd"><i class="rule r1"></i><i class="rule r2"></i><span class="hl">바이브코딩 · 창업 발표</span><span class="hr">00</span></div>
+  <div class="stack" style="left:120px;top:250px">
+    <h2 class="cover-title ttl" style="font-size:190px">자리<br>있어요<span class="q">.</span></h2>
+    <p class="cover-sub" style="margin-top:44px">들어 주셔서 감사합니다.<br>질문 받겠습니다.</p>
+  </div>
+  <div class="dio pc" style="left:1000px;top:170px;width:820px;height:547px"><img src="img/diorama.jpg" alt="교문 앞 미니어처 거리"></div>
+  <div class="qr" style="left:1000px;top:640px"><div id="qr"></div><p>jariisseo.netlify.app</p></div>
+  <img class="mascot mc" src="img/mascot-celebrate.webp" alt="" style="left:1560px;top:640px;width:280px">
+</section>
+
+</div></div>
+
+<div id="bar"></div>
+<div id="hint">→ 키 · 클릭 · 밀어서 넘기기</div>
+<div id="ui"><button type="button" id="prev" aria-label="이전">←</button><button type="button" id="pg">1</button><button type="button" id="next" aria-label="다음">→</button><button type="button" id="fs">전체 화면</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+  const viewport = document.getElementById('viewport');
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const N = slides.length;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still/.test(location.search);
+  const ease = 'power3.out';
+
+  // 쪽 번호
+  slides.forEach((sl, i) => { const hr = sl.querySelector('.hr'); if (hr && hr.textContent.trim() === '00') hr.textContent = String(i + 1).padStart(2, '0'); });
+
+  // 휴대폰 틀을 아이폰처럼: 상태 막대(9:41 · 신호 · 와이파이 · 배터리), 다이내믹 아일랜드, 홈 막대, 옆 버튼
+  const SB_ICONS = '<svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>'
+    + '<svg viewBox="0 0 16 12"><path d="M8 2.6c2.4 0 4.6.9 6.3 2.5l1.2-1.3A10.6 10.6 0 0 0 8 .8C5.1.8 2.4 1.9.5 3.8l1.2 1.3A8.9 8.9 0 0 1 8 2.6zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3A7.2 7.2 0 0 0 8 4.4c-1.9 0-3.6.7-4.9 1.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zm0 3.5c.5 0 .9.2 1.3.5L8 11.6 6.7 10.2c.4-.3.8-.5 1.3-.5z"/></svg>'
+    + '<svg viewBox="0 0 28 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#0A0F0C" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill-opacity=".45"/></svg>';
+  document.querySelectorAll('.phone').forEach((ph) => {
+    const fl = ph.querySelector(':scope > .floaty');
+    if (fl) { ph.classList.add('floaty', ...[...fl.classList].filter((c) => c !== 'floaty').map((c) => 'f' + c)); fl.replaceWith(...fl.childNodes); }
+    const w = parseFloat(ph.style.width) || 380;
+    ph.style.setProperty('--w', w + 'px'); ph.style.setProperty('--r', (w * .165) + 'px'); ph.style.setProperty('--bz', (w * .03) + 'px');
+    const scr = ph.querySelector('.scr');
+    if (ph.dataset.sb) scr.style.setProperty('--sb', ph.dataset.sb);
+    const view = document.createElement('div'); view.className = 'view';
+    // 한 화면짜리 캡처(390×844)는 상태 막대 아래 화면 높이에 맞춘다. 긴 캡처(.tall)는 가로에 맞추고 스크롤한다
+    const fitH = !scr.querySelector('img.tall');
+    if (fitH) view.classList.add('fith');
+    [...scr.childNodes].forEach((n) => view.appendChild(n));
+    scr.innerHTML = '<div class="sbar"><span>9:41</span><span class="ic">' + SB_ICONS + '</span></div><i class="island"></i>';
+    scr.appendChild(view);
+    scr.insertAdjacentHTML('beforeend', '<i class="home"></i><i class="glare"></i>');
+    const bezel = document.createElement('div'); bezel.className = 'bezel';
+    scr.replaceWith(bezel); bezel.appendChild(scr);
+    // 캡처 기준 위치(%)로 적은 덧그림(지도 핀 물결 · 스위치)을 실제 화면 위치로 옮긴다
+    const W = view.offsetWidth, H = view.offsetHeight;
+    const k = fitH ? H / 1688 : W / 780, ox = fitH ? (W - 780 * k) / 2 : 0;
+    view.querySelectorAll(':scope > :not(img)').forEach((n) => {
+      if (/%$/.test(n.style.left)) n.style.left = (ox + parseFloat(n.style.left) / 100 * 780 * k) / W * 100 + '%';
+      if (/%$/.test(n.style.top)) n.style.top = parseFloat(n.style.top) / 100 * 1688 * k / H * 100 + '%';
+      if (/%$/.test(n.style.width)) n.style.width = parseFloat(n.style.width) / 100 * 780 * k / W * 100 + '%';
+    });
+    ph.insertAdjacentHTML('afterbegin', '<i class="btn l" style="top:17%;height:4.5%"></i><i class="btn l" style="top:25%;height:7.5%"></i><i class="btn l" style="top:34.5%;height:7.5%"></i><i class="btn r" style="top:27%;height:11%"></i>');
+  });
+
+  function fit() {
+    const w = innerWidth, h = innerHeight, k = Math.min(w / 1920, h / 1080);
+    stage.style.transform = `translate(${(w - 1920 * k) / 2}px, ${(h - 1080 * k) / 2}px) scale(${k})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  // 글자를 한 자씩 쪼갠다(<br>과 안쪽 태그는 그대로)
+  function chars(el) {
+    if (el._chars) return el._chars;
+    const out = [];
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          [...n.data].forEach((c) => { if (c === '\n') return; const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; frag.appendChild(s); out.push(s); });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+      });
+    };
+    walk(el); el._chars = out; return out;
+  }
+
+  // 무작위처럼 보이지만 늘 같은 값(다시 재생해도 같은 그림)
+  const HS = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const FXC = ['#2E7A4E', '#9FD8B1', '#C0661A', '#F2B27A', '#F7FAF6', '#15291D'];
+  function burst(s, tl, x, y, at, n, seed) {
+    const box = document.createElement('div'); box.className = 'burst'; box.style.left = x + 'px'; box.style.top = y + 'px'; s.appendChild(box);
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i'), sz = 10 + HS(seed + i) * 14, round = i % 3 === 0;
+      Object.assign(p.style, { width: sz + 'px', height: (round ? sz : sz * .55) + 'px', marginLeft: -sz / 2 + 'px', marginTop: -sz / 2 + 'px', borderRadius: round ? '50%' : '3px', background: FXC[i % FXC.length] });
+      box.appendChild(p);
+      const ang = HS(seed + i + 40) * Math.PI * 2, d = 120 + HS(seed + i + 80) * 220;
+      tl.fromTo(p, { x: 0, y: 0, scale: 0, rotation: 0, autoAlpha: 1 }, { x: Math.cos(ang) * d, y: Math.sin(ang) * d + 120, scale: 1, rotation: HS(seed + i + 9) * 540 - 270, duration: 1.2, ease: 'power3.out' }, at);
+      tl.to(p, { autoAlpha: 0, duration: .45 }, at + .85);
+    }
+  }
+
+  // 시연용 휴대폰: 화면 좌표는 캡처(가로 780px) 기준
+  function makeDemo(s, tl, ph) {
+    const view = ph.querySelector('.view'), bezel = ph.querySelector('.bezel'), scr = ph.querySelector('.scr');
+    const W = view.offsetWidth, H = view.offsetHeight, fitH = view.classList.contains('fith');
+    const k = fitH ? H / 1688 : W / 780, vh = H / k, ox = fitH ? (W - 780 * k) / 2 : 0;
+    const add = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; view.appendChild(d); return d; };
+    const layer = add('pagelayer'); layer.style.cssText = 'position:absolute;inset:0;z-index:2;pointer-events:none';
+    const dim = add('dim'), press = add('press'), spot = add('spot'), rip = add('ripple'), fin = add('finger');
+    const X = (x) => (ox + x * k) / W * 100 + '%';
+    const R = (x, y, w, h, sc = 0) => ({ left: X(x), top: (y - sc) / vh * 100 + '%', width: w * k / W * 100 + '%', height: h / vh * 100 + '%' });
+    const P = (x, y, sc = 0) => ({ left: X(x), top: (y - sc) / vh * 100 + '%' });
+    const local = (x, y, sc = 0) => [bezel.offsetLeft + scr.offsetLeft + view.offsetLeft + ox + x * k, bezel.offsetTop + scr.offsetTop + view.offsetTop + (y - sc) * k];
+    tl.set(view.querySelectorAll(':scope > img.alt'), { autoAlpha: 0 }, 0);
+    return {
+      ph, view, k, vh,
+      spot(x, y, w, h, at, sc = 0, dur = .6) { tl.to(spot, { ...R(x, y, w, h, sc), autoAlpha: 1, duration: dur, ease: 'power3.inOut' }, at); },
+      spotOff(at) { tl.to(spot, { autoAlpha: 0, duration: .4 }, at); },
+      finger(x, y, at, sc = 0, dur = .7) { tl.to(fin, { autoAlpha: 1, duration: .25 }, at); tl.to(fin, { ...P(x, y, sc), duration: dur, ease: 'power3.inOut' }, at); },
+      fingerOff(at) { tl.to(fin, { autoAlpha: 0, duration: .3 }, at); },
+      // 누르기: 손가락이 눌리고, 누른 칸이 잠깐 어두워지고, 물결이 퍼진다
+      tap(x, y, at, sc = 0, box) {
+        tl.to(fin, { scale: .78, duration: .12, yoyo: true, repeat: 1, ease: 'power2.out' }, at);
+        tl.fromTo(rip, { ...P(x, y, sc), scale: .4, autoAlpha: .9 }, { scale: 2.6, autoAlpha: 0, duration: .65, ease: 'power2.out', immediateRender: false }, at + .08);
+        if (box) tl.fromTo(press, { ...R(box[0], box[1], box[2], box[3], sc), autoAlpha: 1 }, { autoAlpha: 0, duration: .45, immediateRender: false }, at);
+      },
+      scroll(img, sc, at, dur = 1.1) { tl.to([img, layer], { y: -sc * k, duration: dur, ease: 'power3.inOut' }, at); },
+      cam(x, y, z, at, sc = 0, dur = 1) {
+        const [lx, ly] = local(x, y, sc), cx = ph.offsetWidth / 2, cy = ph.offsetHeight / 2;
+        tl.to(ph, { x: -(lx - cx) * z, y: -(ly - cy) * z, scale: z, duration: dur, ease: 'power3.inOut' }, at);
+      },
+      camReset(at, dur = .9) { tl.to(ph, { x: 0, y: 0, scale: 1, duration: dur, ease: 'power3.inOut' }, at); },
+      fade(from, to, at) { tl.to(to, { autoAlpha: 1, duration: .3 }, at); if (from) tl.to(from, { autoAlpha: 0, duration: .3 }, at + .1); },
+      // iOS처럼 화면 밀어 넣기: 새 화면은 오른쪽에서, 이전 화면은 왼쪽으로 조금 밀리며 어두워진다
+      push(from, to, at) {
+        tl.set(to, { zIndex: 1 }, at);
+        tl.fromTo(to, { autoAlpha: 1, xPercent: 100, boxShadow: '-20px 0 40px rgba(0,0,0,.18)' }, { xPercent: 0, duration: .55, ease: 'power3.inOut', immediateRender: false }, at);
+        tl.fromTo(dim, { autoAlpha: 0 }, { autoAlpha: .25, duration: .55, ease: 'power3.inOut', immediateRender: false }, at);
+        tl.to(from, { xPercent: -30, duration: .55, ease: 'power3.inOut' }, at);
+        tl.set(dim, { autoAlpha: 0 }, at + .56); tl.set(from, { autoAlpha: 0 }, at + .56);
+      },
+      // 첫 화면 넘기기(카드 넘김)
+      page(from, to, at) {
+        tl.fromTo(to, { autoAlpha: 1, xPercent: 100 }, { xPercent: 0, duration: .6, ease: 'power3.inOut', immediateRender: false }, at);
+        tl.to(from, { xPercent: -100, duration: .6, ease: 'power3.inOut' }, at);
+      },
+      typer(x, y, w, h, text, at, size = 34) {
+        const d = add('typer', '<span></span><i></i>');
+        Object.assign(d.style, R(x, y, w, h), { fontSize: size * k + 'px', paddingLeft: 6 * k + 'px' });
+        const sp = d.firstChild, o = { n: 0 };
+        (s._resets = s._resets || []).push(() => { sp.textContent = ''; });
+        tl.to(d, { autoAlpha: 1, duration: .2 }, at);
+        tl.to(o, { n: text.length, duration: text.length * .28, ease: 'none', onUpdate: () => { sp.textContent = text.slice(0, Math.round(o.n)); } }, at + .2);
+        return d;
+      },
+      // 페이지에 붙는 덧그림: 스크롤하면 캡처와 함께 움직인다
+      ov(x, y, w, h, style, html) { const d = document.createElement('div'); d.className = 'ov'; if (html) d.innerHTML = html; layer.appendChild(d); Object.assign(d.style, R(x, y, w, h), style || {}); return d; },
+    };
+  }
+
+  function kit(s, tl) {
+    const q = (sel) => (typeof sel === 'string' ? [...s.querySelectorAll(sel)] : sel);
+    return {
+      q,
+      reset(fn) { (s._resets = s._resets || []).push(fn); },
+      rise(sel, at, v = {}) { const t = q(sel); if (t.length) tl.from(t, { y: 46, autoAlpha: 0, duration: .8, ease, stagger: .08, ...v }, at); },
+      fade(sel, at, v = {}) { const t = q(sel); if (t.length) tl.from(t, { autoAlpha: 0, duration: .6, ...v }, at); },
+      pop(sel, at, v = {}) { const t = q(sel); if (t.length) tl.from(t, { scale: 0, autoAlpha: 0, duration: .6, ease: 'back.out(2)', stagger: .08, ...v }, at); },
+      chars(sel, at, v = {}) { q(sel).forEach((el) => tl.from(chars(el), { yPercent: 70, autoAlpha: 0, duration: .7, ease: 'back.out(1.5)', stagger: .022, ...v }, at)); },
+      draw(sel, at, v = {}) { const t = q(sel).flatMap((d) => [...d.querySelectorAll('path, ellipse')]); if (t.length) tl.fromTo(t, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut', stagger: .12, ...v }, at); },
+      demo(sel) { return makeDemo(s, tl, q(sel)[0]); },
+      burst(x, y, at, n = 28, seed = 1) { burst(s, tl, x, y, at, n, seed); },
+      sync(sel, i, at) {
+        const fs = q(sel);
+        tl.to(fs, { opacity: .32, duration: .35 }, at);
+        tl.to(fs[i], { opacity: 1, duration: .45 }, at);
+        tl.fromTo(fs[i].querySelector('.n'), { scale: 1 }, { scale: 1.22, duration: .25, yoyo: true, repeat: 1, ease: 'power2.out' }, at);
+      },
+      // 시연이 끝나면 번호 목록을 모두 다시 진하게
+      syncAll(sel, at) { tl.to(q(sel), { opacity: 1, duration: .5, stagger: .08 }, at); },
+      icon(sel, at) { const t = q(sel); if (t.length) tl.from(t, { y: 70, scale: .6, autoAlpha: 0, rotation: -8, duration: 1, ease: 'elastic.out(1,.6)', stagger: .12 }, at); },
+      phones(sel, at) { const t = q(sel); if (t.length) tl.from(t, { y: 160, autoAlpha: 0, duration: 1.1, ease: 'power4.out', stagger: .14 }, at); },
+      art(sel, at, from = 'right') {
+        const el = q(sel)[0]; if (!el) return;
+        const start = { right: 'inset(0% 100% 0% 0% round 40px)', up: 'inset(100% 0% 0% 0% round 40px)', left: 'inset(0% 0% 0% 100% round 40px)' }[from];
+        tl.fromTo(el, { clipPath: start }, { clipPath: 'inset(0% 0% 0% 0% round 40px)', duration: 1.1, ease: 'power3.inOut' }, at);
+        tl.fromTo(el.querySelector('img'), { scale: 1.2 }, { scale: 1, duration: 2.2, ease: 'power2.out' }, at);
+      },
+      count(sel, at) { q(sel).forEach((el, i) => { const o = { v: 0 }, to = +el.dataset.to; (s._resets = s._resets || []).push(() => { el.textContent = '0'; }); tl.to(o, { v: to, duration: 1.1, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(o.v).toLocaleString('ko-KR'); } }, at + i * .12); }); },
+    };
+  }
+
+  // 장마다의 연출. 클릭을 기다리지 않고 영상처럼 저절로 흐른다
+  const B = {
+    cover(s, tl, h) {
+      h.rise('.tagc', .2);
+      h.chars('.cover-title', .35, { stagger: .07, duration: .9 });
+      h.rise('.cover-sub', 1.0);
+      h.phones('.ph', .5);
+      h.draw('.doodle', 1.2);
+      tl.from(s.querySelector('.mw'), { y: 120, scale: .6, autoAlpha: 0, duration: 1, ease: 'elastic.out(1,.6)' }, 1.3);
+      // 가운데 휴대폰: 첫 화면 → 센서 안내 → 학교 고르기(실제 앱의 첫 실행 순서)
+      const d = h.demo('.main'); const [a, b, c] = d.view.querySelectorAll(':scope > img');
+      d.finger(390, 1583, 2.4); d.tap(390, 1583, 3.0, 0, [40, 1528, 700, 112]);
+      d.page(a, b, 3.15);
+      d.tap(390, 1583, 4.5, 0, [40, 1528, 700, 112]);
+      d.page(b, c, 4.65); d.fingerOff(5.2);
+    },
+    toc(s, tl, h) {
+      h.chars('.ttl', .2);
+      tl.from(h.q('.toc .col'), { y: 60, autoAlpha: 0, duration: .8, ease, stagger: .12 }, .5);
+      h.icon('.toc img', .7);
+    },
+    scene(s, tl, h) {
+      tl.fromTo(s.querySelector('.bg'), { scale: 1.15 }, { scale: 1, duration: 5, ease: 'power2.out' }, 0);
+      h.fade('.veil', .2, { duration: 1 });
+      h.rise('.kick', .6); h.chars('.ttl', .7, { stagger: .06, duration: .8 }); h.rise('.lead', 1.4); h.fade('.aicap', 1.6);
+    },
+    walk(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      const dio = s.querySelector('.dio');
+      tl.from(dio, { y: 60, scale: .94, autoAlpha: 0, duration: 1, ease }, .5);
+      tl.fromTo(dio.querySelector('img'), { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'power2.out' }, .5);
+      h.rise('.misscard', .9);
+      tl.from(h.q('.pin'), { y: 30, scale: .6, autoAlpha: 0, duration: .7, ease: 'back.out(2)', stagger: .15 }, 1.2);
+      tl.set(h.q('.pin .st'), { scale: 0, autoAlpha: 0 }, 0);
+      tl.set(h.q('.misscard li'), { opacity: .35 }, 0);
+      tl.set(h.q('.misscard li .r'), { autoAlpha: 0 }, 0);
+      const wk = s.querySelector('.walker'), [w0, w1, w2] = wk.querySelectorAll('img'), num = s.querySelector('.misscard .num');
+      h.reset(() => { num.textContent = '0'; });
+      tl.set([w1, w2], { autoAlpha: 0 }, 0);
+      const face = (img, at) => { tl.to([w0, w1, w2].filter((x) => x !== img), { autoAlpha: 0, duration: .2 }, at); tl.to(img, { autoAlpha: 1, duration: .2 }, at); };
+      const put = (pt) => { wk.style.left = pt.x / 1536 * 100 + '%'; wk.style.top = pt.y / 1024 * 100 + '%'; };
+      const segs = [1, 2, 3].map((i) => ({ mk: s.querySelector('#wm' + i + ' .mk') }));
+      segs.forEach((g) => { g.L = g.mk.getTotalLength(); tl.set(g.mk, { strokeDasharray: g.L, strokeDashoffset: g.L }, 0); });
+      h.reset(() => put(segs[0].mk.getPointAtLength(0)));
+      put(segs[0].mk.getPointAtLength(0));
+      tl.from(w0, { scale: 0, transformOrigin: '50% 100%', duration: .6, ease: 'back.out(2.5)' }, 1.7);
+      const walk = (g, at, dur) => {
+        const o = { p: 0 };
+        tl.to(g.mk, { strokeDashoffset: 0, duration: dur, ease: 'power1.inOut' }, at);
+        tl.fromTo(o, { p: 0 }, { p: 1, duration: dur, ease: 'power1.inOut', onUpdate: () => {
+          const a = g.mk.getPointAtLength(o.p * g.L), b = g.mk.getPointAtLength(Math.min(g.L, o.p * g.L + 4));
+          put(a); wk.style.transform = `translate(-50%, -88%) scaleX(${b.x < a.x ? -1 : 1}) translateY(${-Math.abs(Math.sin(o.p * 26)) * 10}px)`;
+        } }, at);
+      };
+      const hit = (i, at, ok) => {
+        const st = s.querySelector('.p' + i + ' .st'), li = s.querySelector('.misscard .t' + i);
+        tl.to(st, { scale: 1, autoAlpha: 1, duration: .45, ease: 'back.out(3)' }, at);
+        if (!ok) tl.fromTo(s.querySelector('.p' + i), { x: 0 }, { x: 8, duration: .07, repeat: 5, yoyo: true }, at);
+        tl.to(li, { opacity: 1, duration: .3 }, at);
+        tl.fromTo(li.querySelector('.r'), { autoAlpha: 0, scale: .5 }, { autoAlpha: 1, scale: 1, duration: .4, ease: 'back.out(3)', immediateRender: false }, at);
+      };
+      const miss = (n, at) => { tl.call(() => { num.textContent = String(n); }, null, at); tl.fromTo(num, { scale: 1.6 }, { scale: 1, duration: .5, ease: 'back.out(3)' }, at); };
+      walk(segs[0], 2.2, 1.8); hit(1, 4.0, false); face(w1, 4.0); miss(1, 4.05);
+      face(w0, 4.9); walk(segs[1], 5.0, 1.8); hit(2, 6.8, false); face(w1, 6.8); miss(2, 6.85);
+      face(w0, 7.7); walk(segs[2], 7.8, 1.6); hit(3, 9.4, true); face(w2, 9.4);
+      h.burst(760 + 1100 * .62, 170 + 733 * .40, 9.45, 34, 7);
+    },
+    vs(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.rise('.duo .a', .7); h.icon('.duo .a .ci', 1.0); h.rise('.duo .a li', .9, { y: 20 });
+      tl.to(h.q('.duo .a li'), { opacity: .5, textDecoration: 'line-through', duration: .4, stagger: .15 }, 2.3);
+      h.rise('.duo .b', 2.6, { y: 80 }); h.icon('.duo .b .ci', 2.9); h.rise('.duo .b li', 2.9, { y: 20, stagger: .15 });
+    },
+    persona(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.rise('.duo .card', .8, { stagger: .3 }); h.icon('.duo .ci', 1.1);
+      h.fade('.note', 1.8);
+    },
+    claim(s, tl, h) {
+      h.chars('.ttl', .2, { stagger: .04 });
+      h.rise('.lead', 1);
+      h.rise('.flow .st, .flow .arr', 1.3, { y: 30, stagger: .12 });
+      h.phones('.ph', .6);
+      tl.from(s.querySelector('.mp'), { x: -120, autoAlpha: 0, duration: .9, ease: 'back.out(1.6)' }, 1.8);
+    },
+    device(s, tl, h) {
+      h.art('.pc', .1);
+      h.rise('.kick', .6); h.chars('.ttl', .7);
+      h.q('.wave').forEach((w, i) => tl.fromTo(w, { scale: .3, autoAlpha: .9 }, { scale: 2.4, autoAlpha: 0, duration: 1.4, ease: 'power2.out', repeat: 2 }, 1.6 + i * .45));
+      tl.fromTo(s.querySelector('.pk'), { autoAlpha: 0, y: 60, scale: .6 }, { autoAlpha: 1, y: 0, scale: 1, duration: .8, ease: 'back.out(2)' }, 2.0);
+      tl.to(s.querySelector('.pk'), { x: 520, y: -260, autoAlpha: 0, scale: .7, duration: 1.1, ease: 'power2.in' }, 3.4);
+      h.rise('.feat', 2.6, { stagger: .3 });
+    },
+    sensor(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      tl.from(s.querySelector('.room'), { autoAlpha: 0, scale: .96, duration: .8, ease }, .4);
+      h.pop('.tb', .7, { stagger: .07 });
+      h.rise('.states', 1); h.rise('.log', 1.1);
+      tl.set(h.q('.log div:not(.c)'), { autoAlpha: 0 }, 0);
+      const states = s.querySelector('.states');
+      const lit = (k, at) => tl.set(states, { attr: { 'data-lit': k } }, at);
+      lit('u', 2.2);
+      tl.to(h.q('.log .l1'), { autoAlpha: 1, duration: .3 }, 2.2);
+      tl.to(s.querySelector('.t2'), { scale: 1.1, duration: .2, yoyo: true, repeat: 1 }, 2.2);
+      tl.set(s.querySelector('.t2'), { attr: { 'data-st': 'u' } }, 2.4);
+      lit('a', 3.6);
+      tl.to(h.q('.log .l2'), { autoAlpha: 1, duration: .3 }, 3.6);
+      tl.set(s.querySelector('.t1'), { attr: { 'data-st': 'a' } }, 3.6);
+      tl.from(s.querySelector('.mwait'), { y: 60, autoAlpha: 0, duration: .6, ease: 'back.out(2)' }, 3.6);
+      tl.to(h.q('.log .l3'), { autoAlpha: 1, duration: .3 }, 4.0);
+      const t = s.querySelector('.t1 .t'), o = { v: 900 };
+      h.reset(() => { t.textContent = '15:00'; });
+      tl.to(o, { v: 0, duration: 3, ease: 'none', onUpdate: () => { const m = Math.floor(o.v / 60), sec = Math.floor(o.v % 60); t.textContent = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); } }, 4.2);
+      lit('f', 7.2);
+      tl.set(s.querySelector('.t1'), { attr: { 'data-st': 'f' } }, 7.2);
+      tl.fromTo(s.querySelector('.t1'), { boxShadow: '0 0 0 0 rgba(46,122,78,.7)' }, { boxShadow: '0 0 0 40px rgba(46,122,78,0)', duration: 1 }, 7.2);
+      tl.to(h.q('.log .l4'), { autoAlpha: 1, duration: .3 }, 7.2);
+    },
+    school(s, tl, h) {
+      const d = h.demo('.demo'); const [im0, im1, im2] = d.view.querySelectorAll(':scope > img');
+      h.phones('.demo', .1); h.rise('.kick', .3); h.chars('.ttl', .4); h.icon('.i1', .9);
+      h.rise('.feat', .9, { stagger: .1 });
+      h.sync('.feat', 0, 1.6);
+      d.spot(40, 466, 700, 120, 1.7);
+      d.finger(390, 526, 1.7);
+      d.tap(390, 526, 2.5, 0, [44, 472, 692, 108]);
+      const ty = d.typer(118, 486, 560, 80, '교통', 2.7);
+      d.fade(null, im1, 3.7); tl.to(ty, { autoAlpha: 0, duration: .2 }, 3.75);
+      h.sync('.feat', 1, 3.8);
+      d.spot(40, 612, 700, 430, 3.9);
+      d.finger(390, 683, 4.5);
+      d.tap(390, 683, 5.3, 0, [40, 620, 700, 126]);
+      d.spotOff(5.5); d.fingerOff(5.5);
+      h.sync('.feat', 2, 5.6);
+      d.push(im1, im2, 5.6);
+      d.spot(30, 240, 190, 66, 6.6);
+      d.cam(390, 300, 1.45, 6.6);
+      d.camReset(8.2); d.spotOff(8.2);
+      h.syncAll('.feat', 8.6);
+    },
+    list(s, tl, h) {
+      const d = h.demo('.demo'); const img = d.view.querySelector(':scope > img');
+      h.phones('.demo', .1); h.rise('.kick', .3); h.chars('.ttl', .4); h.icon('.i1', .9);
+      h.rise('.feat', .9, { stagger: .1 });
+      h.sync('.feat', 0, 1.6);
+      d.spot(40, 492, 700, 108, 1.7);
+      d.finger(305, 545, 1.8);
+      d.tap(305, 545, 2.6, 0, [226, 505, 152, 80]);
+      const fs = 15 * d.k * 2 + 'px';
+      const solo = d.ov(52, 505, 162, 80, { background: '#fff', color: '#13261B', borderRadius: '24px', fontSize: fs }, '혼자');
+      const two = d.ov(226, 505, 152, 80, { background: '#3E8458', color: '#fff', borderRadius: '24px', fontSize: fs }, '2명');
+      tl.to([solo, two], { autoAlpha: 1, duration: .2 }, 2.75);
+      tl.fromTo(two, { scale: .9 }, { scale: 1, duration: .5, ease: 'back.out(3)' }, 2.75);
+      h.sync('.feat', 1, 3.8);
+      d.spot(36, 618, 744, 92, 3.9);
+      d.finger(222, 663, 4.0);
+      d.tap(222, 663, 4.8, 0, [170, 622, 106, 82]);
+      const cafe = d.ov(170, 622, 106, 82, { background: '#3E8458', color: '#fff', borderRadius: '41px', fontSize: fs }, '카페');
+      const all = d.ov(40, 622, 112, 82, { background: '#fff', color: '#13261B', borderRadius: '41px', fontSize: fs, boxShadow: '0 0 0 1px #E1EEE5' }, '전체');
+      tl.to([cafe, all], { autoAlpha: 1, duration: .2 }, 4.95);
+      tl.fromTo(cafe, { scale: .9 }, { scale: 1, duration: .5, ease: 'back.out(3)' }, 4.95);
+      h.sync('.feat', 2, 6.0);
+      d.fingerOff(5.9);
+      d.spot(60, 974, 420, 50, 6.1);
+      d.cam(300, 1000, 1.6, 6.1);
+      d.camReset(8.0); d.spotOff(8.0);
+      // 손가락으로 쓸어 올리듯 목록을 내려 본다
+      d.finger(560, 1300, 8.3); tl.to(d.view.querySelector('.finger'), { top: (700 / d.vh * 100) + '%', duration: .6, ease: 'power2.in' }, 9.0); d.fingerOff(9.6);
+      d.scroll(img, 1500, 9.0, 2.0);
+      d.scroll(img, 0, 11.4, 1.4);
+      h.syncAll('.feat', 12.0);
+    },
+    map(s, tl, h) {
+      const d = h.demo('.demo');
+      h.rise('.kick', .1); h.chars('.ttl', .2); h.phones('.demo', .3); h.icon('.i1', .9);
+      h.rise('.feat', .9, { stagger: .1 });
+      h.sync('.feat', 0, 1.6);
+      d.cam(390, 1100, 1.5, 1.6);
+      d.spot(228, 988, 330, 70, 1.9);
+      h.sync('.feat', 1, 3.4);
+      d.spot(156, 1212, 380, 104, 3.5);
+      d.camReset(5.0);
+      h.sync('.feat', 2, 5.1);
+      d.spot(480, 756, 244, 92, 5.2);
+      d.finger(600, 800, 5.3);
+      d.tap(600, 800, 6.1, 0, [484, 760, 236, 86]);
+      d.spotOff(7.2); d.fingerOff(7.2);
+      h.syncAll('.feat', 7.4);
+    },
+    detail(s, tl, h) {
+      const d = h.demo('.demo'); const img = d.view.querySelector(':scope > img');
+      h.phones('.demo', .1); h.rise('.kick', .3); h.chars('.ttl', .4, { stagger: .02 });
+      const pgs = h.q('.pg'), dots = h.q('.dots i');
+      h.fade('.dots', .8);
+      tl.set(pgs.slice(1), { autoAlpha: 0 }, 0);
+      tl.from(pgs[0].children, { y: 40, autoAlpha: 0, duration: .7, ease, stagger: .1 }, .8);
+      tl.to(dots[0], { backgroundColor: 'var(--away)', duration: .3 }, .8);
+      const page = (i, at) => {
+        tl.to(pgs[i - 1], { autoAlpha: 0, y: -30, duration: .35 }, at);
+        tl.fromTo(pgs[i], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .6, ease }, at + .25);
+        tl.to(dots[i], { backgroundColor: 'var(--away)', duration: .3 }, at + .25);
+      };
+      d.spot(40, 286, 700, 142, 1.2);
+      d.scroll(img, 560, 2.8);
+      d.spot(60, 700, 660, 690, 2.9, 560);
+      page(1, 2.8);
+      d.finger(166, 866, 3.8, 560);
+      d.tap(166, 866, 4.6, 560);
+      const t1 = d.ov(112, 812, 108, 108, { borderRadius: '50%', border: 3 * d.k * 2 + 'px dashed #B85C10', background: '#F7F9F6', color: '#B85C10', flexDirection: 'column', fontSize: 13 * d.k * 2 + 'px', lineHeight: 1.15 }, '<span>1</span><span class="lab">비움</span>');
+      tl.set(t1, { autoAlpha: 1 }, 4.7);
+      tl.to(t1, { backgroundColor: '#3E8458', borderColor: '#3E8458', color: '#fff', duration: .4 }, 4.9);
+      tl.call(() => { t1.querySelector('.lab').textContent = '빈자리'; }, null, 4.95);
+      h.reset(() => { t1.querySelector('.lab').textContent = '비움'; });
+      tl.fromTo(t1, { boxShadow: '0 0 0 0 rgba(62,132,88,.7)' }, { boxShadow: '0 0 0 ' + 40 * d.k + 'px rgba(62,132,88,0)', duration: 1, ease: 'power2.out' }, 4.95);
+      tl.fromTo(t1, { scale: 1 }, { scale: 1.12, duration: .25, yoyo: true, repeat: 1 }, 4.9);
+      d.fingerOff(5.6);
+      d.scroll(img, 1250, 6.2);
+      page(2, 6.2);
+      d.spot(40, 1782, 700, 318, 6.3, 1250);
+      d.finger(225, 2008, 7.0, 1250);
+      d.tap(225, 2008, 7.8, 1250, [70, 1962, 312, 92]);
+      const thx = d.ov(70, 1958, 640, 100, { background: '#EAF1EB', color: '#13261B', borderRadius: 18 * d.k * 2 + 'px', fontSize: 13 * d.k * 2 + 'px', fontWeight: 600, padding: '0 6%', justifyContent: 'flex-start' }, '고마워요! 센서 정보와 같은 제보라 그대로 반영했어요.');
+      tl.fromTo(thx, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: .4, ease: 'back.out(2)' }, 7.95);
+      d.fingerOff(8.6);
+      d.scroll(img, 1677, 9.1);
+      page(3, 9.1);
+      d.spot(40, 2672, 700, 560, 9.2, 1677);
+      d.spotOff(11.0);
+    },
+    push(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.art('.pc', .2, 'up');
+      h.phones('.pa', .7);
+      h.rise('.feat', 1, { stagger: .2 });
+      const d = h.demo('.pa');
+      const tg = s.querySelector('.tg'), knob = tg.querySelector('i');
+      tl.set(s.querySelector('.noti'), { autoAlpha: 0, y: -80 }, 0);
+      d.finger(656, 718, 1.8); d.tap(656, 718, 2.6, 0, [40, 650, 700, 130]);
+      tl.to(tg, { backgroundColor: '#3F8459', duration: .3 }, 2.7);
+      tl.to(knob, { left: '54%', duration: .35, ease: 'back.out(2)' }, 2.7);
+      d.fingerOff(3.2);
+      tl.to(s.querySelector('.noti'), { autoAlpha: 1, y: 0, duration: .8, ease: 'back.out(1.6)' }, 3.6);
+      tl.fromTo(s.querySelector('.pa'), { rotation: -5 }, { rotation: -2, duration: .06, repeat: 7, yoyo: true }, 3.7);
+      h.icon('.bell', 3.7);
+      tl.fromTo(s.querySelector('.bell'), { rotation: 0 }, { rotation: 14, duration: .1, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 4.6);
+      h.burst(1500, 280, 4.1, 26, 3);
+    },
+    crowd(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2); h.rise('.lead', .9); h.icon('.i1', .8);
+      const vals = [15, 22, 35, 44, 50, 58, 82, 95, 85, 55, 42, 32, 25, 18];
+      const bars = s.querySelector('.bars'), ax = s.querySelector('.ax');
+      if (!bars.children.length) vals.forEach((v, i) => {
+        const b = document.createElement('i'); b.style.height = v + '%';
+        if (i === 7) b.className = 'hot'; else if (i === 6 || i === 8) b.className = 'warm';
+        bars.appendChild(b);
+        const a = document.createElement('span'); a.textContent = (i + 9) % 3 === 0 ? i + 9 : ''; ax.appendChild(a);
+      });
+      tl.from(bars.children, { scaleY: 0, duration: .9, ease, stagger: .05 }, .6);
+      h.fade('.ax, .cnote', .8);
+      tl.fromTo(s.querySelector('.c1'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'back.out(2)' }, 2.2);
+      tl.fromTo(s.querySelector('.c2'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: .5, ease: 'back.out(2)' }, 2.7);
+      h.rise('.tiles .card', 3.3, { stagger: .12 });
+      h.count('.tiles .cnt', 3.5);
+    },
+    market(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      const map = s.querySelector('.kmap');
+      tl.from(map, { y: 60, scale: .94, autoAlpha: 0, duration: 1, ease }, .4);
+      tl.fromTo(map.querySelector('img'), { scale: 1.25, transformOrigin: '44% 57%' }, { scale: 1, duration: 2.6, ease: 'power2.out' }, .4);
+      h.rise('.stage3 .row', .9, { stagger: .25 });
+      tl.from(s.querySelector('.mchip.campus'), { y: 20, autoAlpha: 0, duration: .6, ease: 'back.out(2)' }, 1.4);
+      // 정문 핀이 떨어지고, 800m 반경이 그려진다
+      tl.from(s.querySelector('.gpin'), { y: -120, autoAlpha: 0, duration: .7, ease: 'bounce.out' }, 1.8);
+      tl.from(s.querySelector('.mchip.gate'), { scale: 0, autoAlpha: 0, duration: .4, ease: 'back.out(3)' }, 2.3);
+      h.draw('.r800', 2.4, { duration: 1.2 });
+      tl.from(s.querySelector('.r800 circle'), { fillOpacity: 0, duration: .8 }, 3.0);
+      tl.from(s.querySelector('.mchip.r8'), { scale: 0, autoAlpha: 0, duration: .5, ease: 'back.out(3)' }, 3.4);
+      // 정문 앞 가게 거리에 카페 12곳(초록) · 음식점 12곳(주황)
+      if (!map.querySelector('.spin')) {
+        const xs = [148, 188, 228, 268, 308, 348, 388, 428, 572, 612, 652, 692, 732, 772, 812, 852];
+        const spots = [];
+        xs.forEach((x, i) => spots.push([x, i % 2 ? 748 : 768]));
+        [[170, 905], [260, 912], [640, 912], [740, 905], [360, 700], [640, 700], [300, 960], [700, 960]].forEach((p) => spots.push(p));
+        spots.forEach(([x, y], i) => {
+          const d = document.createElement('i'); d.className = 'spin';
+          d.style.left = x / 1128 * 100 + '%'; d.style.top = y / 1394 * 100 + '%';
+          d.style.background = i % 2 ? 'var(--away)' : 'var(--green)';
+          map.appendChild(d);
+        });
+      }
+      tl.from(h.q('.spin'), { y: -24, scale: 0, autoAlpha: 0, duration: .45, ease: 'back.out(3)', stagger: .06 }, 3.8);
+      h.rise('.legend', 5.2, { y: 20 });
+      h.fade('.kmap .aicap', 5.4);
+      h.fade('.note', 5.4);
+    },
+    bm(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.art('.pc', .5, 'up');
+      h.rise('.bm .card', .9, { stagger: .35, x: 60, y: 0 });
+      h.icon('.bm .card img', 1.1);
+      tl.fromTo(h.q('.tbd'), { backgroundColor: 'rgba(192,102,26,0)' }, { backgroundColor: 'rgba(192,102,26,.16)', duration: .3, yoyo: true, repeat: 3 }, 2.6);
+    },
+    vibe(s, tl, h) {
+      h.art('.pc', .1);
+      h.rise('.kick', .5); h.chars('.ttl', .6);
+      h.rise('.feat', 1.4, { stagger: .45 });
+      h.rise('.stats .card', 2.2, { stagger: .12 });
+      h.count('.stats .cnt', 2.4);
+    },
+    system(s, tl, h) {
+      h.chars('.ttl', .1, { stagger: .02 });
+      const edges = h.q('.edge');
+      edges.forEach((e) => { e._L = e.getTotalLength(); });
+      tl.set(edges, { autoAlpha: 0 }, 0);
+      tl.set(h.q('.elab'), { autoAlpha: 0 }, 0);
+      h.pop('.n2', .5); h.pop('.n1, .n3, .n4', .8, { stagger: .12 }); h.pop('.n5, .n6, .n7', 1.1, { stagger: .12 });
+      h.icon('.nic', 1.2);
+      h.fade('.cap', 1.5);
+      const svg = s.querySelector('svg');
+      let at = 2.0;
+      const flow = (sel, lab, n = 3) => {
+        const e = s.querySelector(sel);
+        tl.set(e, { autoAlpha: 1 }, at);
+        tl.fromTo(e, { strokeDasharray: e.classList.contains('dash') ? '10 10' : e._L, strokeDashoffset: e._L }, { strokeDashoffset: 0, duration: .7, ease: 'power2.inOut' }, at);
+        if (lab) tl.to(s.querySelector(lab), { autoAlpha: 1, duration: .3 }, at + .3);
+        for (let k = 0; k < n; k++) {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('r', 9); c.setAttribute('class', 'pulse'); c.style.opacity = 0; svg.appendChild(c);
+          const o = { p: 0 };
+          tl.to(o, { p: 1, duration: 1, ease: 'none', onUpdate: () => { const pt = e.getPointAtLength(o.p * e._L); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.style.opacity = o.p > 0 && o.p < 1 ? 1 : 0; } }, at + .6 + k * .25);
+        }
+        at += 1.4;
+      };
+      flow('.e1', '.l1'); flow('.e2', null); flow('.e3', '.l3'); flow('.e7', null, 2); flow('.e4', '.l4'); flow('.e5', '.l5'); flow('.e6', '.l6');
+    },
+    api(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.phones('.ph', .4); h.icon('.i1', .8);
+      h.rise('.code', .7); h.fade('.note', 1.2);
+      const src = [
+        ['k', 'POST'], ['', ' https://jariisseo.netlify.app/api/sensor\n'],
+        ['k', 'Content-Type'], ['', ': application/json\n\n'],
+        ['', '{ '], ['s', '"storeId"'], ['', ': '], ['s', '"가게 ID"'], ['', ',\n  '],
+        ['s', '"key"'], ['', ': '], ['s', '"센서 키"'], ['', ',\n  '],
+        ['s', '"table"'], ['', ': 3,\n  '], ['s', '"occupied"'], ['', ': '], ['k', 'true'], ['', ' }'],
+      ];
+      const total = src.reduce((a, [, t]) => a + t.length, 0);
+      const out = s.querySelector('.typed'), o = { n: 0 };
+      h.reset(() => { out.innerHTML = ''; });
+      const render = (n) => {
+        let left = n, html = '';
+        for (const [c, t] of src) { if (left <= 0) break; const piece = t.slice(0, left); left -= piece.length; const esc = piece.replace(/&/g, '&amp;').replace(/</g, '&lt;'); html += c ? `<span class="${c}">${esc}</span>` : esc; }
+        out.innerHTML = html;
+      };
+      tl.to(o, { n: total, duration: 3.2, ease: 'none', onUpdate: () => render(Math.round(o.n)) }, 1.1);
+    },
+    road(s, tl, h) {
+      h.rise('.kick', .1); h.chars('.ttl', .2);
+      h.rise('.road .card', .7, { stagger: .3 }); h.icon('.road .ci', 1.0);
+      tl.from(h.q('.road .dn li'), { x: -30, autoAlpha: 0, duration: .5, ease, stagger: .25 }, 1.3);
+      tl.from(h.q('.road .dn li i'), { scale: 0, duration: .45, ease: 'back.out(3)', stagger: .25 }, 1.4);
+      tl.from(h.q('.road .nx li'), { x: -30, autoAlpha: 0, duration: .5, ease, stagger: .3 }, 2.5);
+      tl.to(s.querySelector('.nx .ci'), { y: -30, rotation: -8, duration: .5, yoyo: true, repeat: 1, ease: 'power2.out' }, 3.6);
+      h.fade('.note', 3.4);
+    },
+    end(s, tl, h) {
+      h.chars('.ttl', .2, { stagger: .07, duration: .9 });
+      h.rise('.cover-sub', 1.1);
+      h.draw('.doodle', 1.3);
+      tl.from(s.querySelector('.pc'), { y: 60, scale: .94, autoAlpha: 0, duration: 1, ease }, .3);
+      tl.from(s.querySelector('.qr'), { autoAlpha: 0, rotation: 6, y: 60, duration: 1, ease: 'back.out(1.4)' }, 1.0);
+      tl.from(s.querySelector('.mc'), { y: 160, autoAlpha: 0, rotation: 10, duration: 1, ease: 'back.out(1.7)' }, 1.3);
+      h.burst(1700, 700, 1.6, 34, 11); h.burst(1200, 400, 2.1, 26, 5);
+    },
+  };
+
+  const timelines = [];
+  function build(i) {
+    if (timelines[i]) return timelines[i];
+    const s = slides[i];
+    const tl = gsap.timeline({ paused: true });
+    const h = kit(s, tl);
+    const hd = s.querySelector('.hd');
+    if (hd) {
+      tl.from(hd.querySelectorAll('.rule'), { scaleX: 0, duration: .9, ease: 'power3.inOut', stagger: .1 }, 0);
+      tl.from(hd.querySelectorAll('.hl, .hr'), { autoAlpha: 0, y: 10, duration: .5 }, .3);
+    }
+    (B[s.dataset.build] || (() => {}))(s, tl, h);
+    timelines[i] = tl;
+    return tl;
+  }
+
+  let cur = -1;
+  function go(i, atEnd) {
+    i = Math.max(0, Math.min(N - 1, i));
+    if (i === cur) return;
+    const prev = slides[cur];
+    if (prev) { if (timelines[cur]) timelines[cur].pause(); gsap.to(prev, { autoAlpha: 0, duration: reduce ? 0 : .35, onComplete: () => prev.classList.remove('on') }); }
+    cur = i;
+    const s = slides[i];
+    s.classList.add('on');
+    gsap.fromTo(s, { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0 : .4 });
+    viewport.classList.toggle('dark', s.classList.contains('deep'));
+    const tl = build(i);
+    (s._resets || []).forEach((f) => f());
+    if (atEnd || reduce) finish(tl); else tl.restart();
+    if (i === N - 1) makeQR();
+    document.getElementById('pg').textContent = (i + 1) + ' / ' + N;
+    document.getElementById('bar').style.width = ((i + 1) / N * 100) + '%';
+    try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {}
+  }
+  // 끝 모습으로 건너뛴다(숫자 · 글자를 바꾸는 연출도 마지막 값으로)
+  function finish(tl) {
+    tl.progress(1).pause();
+    tl.getChildren(true, true, false).forEach((c) => { if (c.vars.onUpdate) c.vars.onUpdate.call(c); if (c.vars.onComplete && c.duration() === 0) c.vars.onComplete.call(c); });
+  }
+  function next() {
+    const tl = timelines[cur];
+    if (tl && tl.progress() < 1) { finish(tl); return; }
+    go(cur + 1);
+  }
+  function prev() { go(cur - 1, true); }
+
+  let qrDone = false;
+  function makeQR() {
+    if (qrDone || !window.QRCode) return; qrDone = true;
+    new QRCode(document.getElementById('qr'), { text: 'https://jariisseo.netlify.app', width: 528, height: 528, colorDark: '#15291D', colorLight: '#F7FAF6', correctLevel: QRCode.CorrectLevel.M });
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('#ui') && (e.key === 'Enter' || e.key === ' ')) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(N - 1, true);
+    else if (e.key === 'f' || e.key === 'F' || e.key === 'ㄹ') toggleFS();
+  });
+  viewport.addEventListener('click', (e) => { if (e.clientX < innerWidth * .28) prev(); else next(); });
+  let tx = null, ty = null;
+  viewport.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  viewport.addEventListener('touchend', (e) => {
+    if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); dx < 0 ? next() : prev(); }
+  });
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('pg').onclick = () => go(0);
+  function toggleFS() { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} }
+  document.getElementById('fs').onclick = toggleFS;
+
+  let idle;
+  addEventListener('mousemove', () => { document.body.classList.add('show-ui'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.remove('show-ui'), 2200); });
+  setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 4000);
+
+  const start = () => { const m = /^#s(\d+)$/.exec(location.hash); go(m ? +m[1] - 1 : 0, false); };
+  addEventListener('hashchange', () => { const m = /^#s(\d+)$/.exec(location.hash); if (m && +m[1] - 1 !== cur) go(+m[1] - 1); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+})();
+</script>
+
+</body>
+</html>
